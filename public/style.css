@@ -1,4 +1,5 @@
-* {
+/* ---------------- [STYLE v3 - START]: BASE & THEME ---------------- */
+- {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -73,7 +74,6 @@ svg {
   pointer-events: none;
 }
 
-/* Smooth Keyframe Animations */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -129,8 +129,9 @@ svg {
   flex-direction: column;
   animation: fadeSlideUp 0.18s ease-out;
 }
+/* ---------------- [STYLE v3 - END]: BASE & THEME ---------------- */
 
-/* Login Screen */
+/* ---------------- [STYLE v3 - START]: LOGIN & TOPBAR / SELECTION ---------------- */
 #login-screen.active {
   align-items: center;
   justify-content: center;
@@ -224,7 +225,6 @@ svg {
   background-color: #b91c1c;
 }
 
-/* Compact Single-Line Top Bar */
 .topbar {
   height: 56px;
   padding: 0 12px;
@@ -235,7 +235,7 @@ svg {
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  z-index: 20;
+  z-index: 42;
 }
 
 .selection-bar {
@@ -359,7 +359,6 @@ svg {
   justify-content: center;
 }
 
-/* Three-dots Menu */
 .dropdown-menu {
   position: absolute;
   top: 54px;
@@ -393,8 +392,9 @@ svg {
 .dropdown-item:hover {
   background-color: #1f1f1f;
 }
+/* ---------------- [STYLE v3 - END]: LOGIN & TOPBAR / SELECTION ---------------- */
 
-/* Search Panel */
+/* ---------------- [STYLE v3 - START]: LISTS, TABS & NAV ---------------- */
 .search-panel {
   padding: 10px 14px;
   border-bottom: 1px solid #262626;
@@ -467,7 +467,6 @@ svg {
   border: 1px solid #262626;
 }
 
-/* Filter Chips */
 .filter-chips {
   display: flex;
   gap: 8px;
@@ -491,7 +490,6 @@ svg {
   border-color: #ffffff;
 }
 
-/* Tab Content */
 .tab-content-wrap {
   flex: 1;
   overflow-y: auto;
@@ -679,7 +677,6 @@ svg {
   cursor: pointer;
 }
 
-/* Bottom 4 Columns: Chats, Requests, Calls, Profile */
 .bottom-nav {
   width: 100%;
   height: 60px;
@@ -741,8 +738,9 @@ svg {
   align-items: center;
   justify-content: center;
 }
+/* ---------------- [STYLE v3 - END]: LISTS, TABS & NAV ---------------- */
 
-/* Conversation Drawer */
+/* ---------------- [STYLE v3 - START]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 .conversation-drawer {
   position: fixed;
   inset: 0;
@@ -815,7 +813,8 @@ svg {
 
 .reply-preview-bar {
   padding: 8px 12px;
-  background-color: #111111;
+  background-color: #141414;
+  border-top: 1px solid #262626;
   border-bottom: 1px solid #262626;
   border-left: 3px solid #ffffff;
   display: flex;
@@ -855,7 +854,6 @@ svg {
   background-color: #000000;
 }
 
-/* Message Bubbles — No overlap, clear spacing, blink-free mark */
 .msg-bubble {
   position: relative;
   flex-shrink: 0;
@@ -954,6 +952,7 @@ svg {
   max-width: 250px;
   max-height: 260px;
   border-radius: 10px;
+  object-fit: cover;
   display: block;
 }
 
@@ -995,7 +994,6 @@ svg {
   color: #ffffff;
 }
 
-/* Screenshot-Style Voice Note Frame with Waveform, Exact Duration & Speed */
 .msg-audio-card {
   width: 252px;
   display: flex;
@@ -1099,7 +1097,6 @@ svg {
   object-fit: cover;
 }
 
-/* Rectangular Location Card inside Bubble */
 .msg-loc-card {
   width: 242px;
   border-radius: 12px;
@@ -1151,7 +1148,6 @@ svg {
   flex-shrink: 0;
 }
 
-/* Center Location Confirmation Modal Visual & 4 Timers */
 .center-loc-rect {
   width: 100%;
   height: 108px;
@@ -1330,7 +1326,7 @@ svg {
 
 .emoji-category-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   margin-bottom: 8px;
 }
@@ -1460,7 +1456,6 @@ svg {
   font-size: 12px;
 }
 
-/* Composer (Clean Standard Keyboard Input) */
 .composer {
   min-height: 58px;
   padding: 8px 10px;
@@ -1516,8 +1511,9 @@ svg {
   width: 18px;
   height: 18px;
 }
+/* ---------------- [STYLE v3 - END]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 
-/* Drawers */
+/* ---------------- [STYLE v3 - START]: DRAWERS, VIDEO CALL & MODALS ---------------- */
 .peer-info-drawer {
   position: fixed;
   inset: 0;
@@ -1588,7 +1584,6 @@ svg {
   gap: 10px;
 }
 
-/* Fullscreen Voice & Video Call Overlay */
 .call-overlay {
   position: fixed;
   inset: 0;
@@ -1646,8 +1641,7 @@ svg {
 
 .remote-video-frame {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 100%;
+  height: 100%;
   background-color: #000000;
   display: flex;
   align-items: center;
@@ -1665,8 +1659,8 @@ svg {
   position: absolute;
   right: 16px;
   bottom: 16px;
-  width: 112px;
-  height: 148px;
+  width: 104px;
+  height: 156px;
   border-radius: 14px;
   border: 2px solid #ffffff;
   object-fit: cover;
@@ -1804,7 +1798,6 @@ svg {
   height: 22px;
 }
 
-/* Center Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1924,3 +1917,4 @@ svg {
   font-size: 13px;
   cursor: pointer;
 }
+/* ---------------- [STYLE v3 - END]: DRAWERS, VIDEO CALL & MODALS ---------------- */
