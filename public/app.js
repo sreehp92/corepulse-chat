@@ -113,8 +113,14 @@
   let ringInterval = null;
 
   const RTC_CONFIG = {
-    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-  };
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.stunprotocol.org:3478" },
+    { urls: "stun:stun.services.mozilla.com:3478" }
+  ]
+};
+  
   let pc = null;
   let localStream = null;
   let remoteStream = null;
