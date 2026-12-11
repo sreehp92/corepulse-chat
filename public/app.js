@@ -1,9 +1,9 @@
 /* =====================================================================
- * FILE: public/app.js | EDIT VERSION: v2 (Calls, Ringtone, Speaker & Media Polish)
+ * FILE: public/app.js | EDIT VERSION: v3 (All 10 Chat Page Fixes - 1 to 10)
  * ===================================================================== */
 
 (() => {
-  /* ---------------- [PART 1 | v2 - START]: SOCKET, EMOJIS & STATE ---------------- */
+  /* ---------------- [CHANGE 1 | v3 - START]: EMOJI 6 CATEGORIES ---------------- */
   const socket = io();
 
   const DEFAULT_REACTIONS = ['❤️', '😂', '😮', '😢', '👍'];
@@ -12,39 +12,39 @@
     smileys: [
       '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺','😚','😙','🥲',
       '😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔',
-      '😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁',
-      '☹','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤',
-      '😡','😠','🤬','😈','👿','💀','☠','💩','🤡','👹','👺','👻','👽','👾','🤖','😺','😸','😹','😻','😼','😽','🙀',
-      '😿','😾'
+      '😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁'
     ],
     gestures: [
       '👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝','👍','👎','✊',
-      '👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','🧠','🫀','🫁',
-      '🦷','🦴','👀','👁','👅','👄','💋','🩸','👶','🧒','👦','👧','🧑','👱','👨','🧔','👩','🧓','👴','👵','🙍','🙎',
-      '🙅','🙆','💁','🙋','🧏','🙇','🤦','🤷','👮','🕵','💂','🥷','👷','🤴','👸','👲','🧕','🤵','👰','🤰','🤱','👼'
+      '👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','🧠','🫀','🫁'
     ],
     hearts: [
-      '🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🟤','⭕','❌','🚫','⛔','🛑','💢','💥','💫','💦','💨','🕳','💣',
-      '💬','👁‍🗨','🗨','🗯','💭','💤','❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣','💕','💞','💓','💗',
-      '💖','💘','💝','💟','☮','✝','☪','🕉','☸','✡','🔯','🕎','☯','☦','🛐','⛎','♈','♉','♊','♋','♌','♍','♎',
-      '♏','♐','♑','♒','♓'
+      '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣','💕','💞','💓','💗','💖','💘','💝','💟','🔴','🟠',
+      '🟡','🟢','🔵','🟣','⚫','⚪','🟤','⭕','❌','🚫','⛔','🛑','💢','💥','💫','💦','💨','🕳','💣','💬','💤'
+    ],
+    nature: [
+      '🌱','🌿','🍀','🍃','🌺','🌸','🌼','🌻','🌹','🌷','🌵','🌴','🌲','🌳','🌾','🍄','🌞','🌙','⭐','🌟','⚡',
+      '🔥','💧','🌊','🌈','❄️','☃️','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵'
+    ],
+    objects: [
+      '📱','💻','⌨️','🖥️','📷','📸','🎥','🎞️','📞','☎️','📺','📻','⏰','⏳','💡','🔦','🔋','🔌','💰','💳',
+      '💎','🔧','🔨','⚙️','🔑','🔒','🔓','📦','🎁','🎈','🎉','✉️','📩','📝','📁','📂','📅','📌','📍','🧭'
     ],
     symbols: [
-      '🆔','⚛','🉑','☢','☣','📴','📳','🈶','🈚','🈸','🈺','🈷','✴','🆚','💮','🉐','㊙','㊗','🈴','🈵','🈹','🈲',
-      '🅰','🅱','🆎','🆑','🅾','❗','❕','❓','❔','‼','⁉','🔅','🔆','〽','⚠','🚸','🔱','⚜','🔰','♻','✅','🈯','❇',
-      '✳','❎','🌐','💠','Ⓜ','🌀','🏧','🚾','♿','🅿','🈳','🈂','🛂','🛃','🛄','🛅','🚹','🚺','🚼','🚻','🚮','🎦',
-      '📶','🈁','🔣','ℹ','🔤','🔡','🔠','🆖','🆗','🆙','🆒','🆕','🆓','0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'
+      '✅','❎','❗','❕','❓','❔','‼','⁉','⚠','🚸','🔱','⚜','🔰','♻','❇','✳','🌐','💠','Ⓜ','🌀','🏧','🚾',
+      '♿','🅿','🈳','🈂','🛂','🛃','🛄','🛅','🚹','🚺','🚼','🚻','🚮','🎦','📶','🈁','🔣','ℹ','🔤','🔡','🔠'
     ]
   };
+  /* ---------------- [CHANGE 1 | v3 - END]: EMOJI 6 CATEGORIES ---------------- */
 
+  /* ---------------- [CHANGE 2 | v3 - START]: STATE, LOCK & DISAPPEAR STORE ---------------- */
   function normUser(u) {
     return String(u || '').trim().toLowerCase().replace(/^@+/, '');
   }
 
   let sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-
-  // Server-backed state only (no localStorage)
   let currentUser = null;
+
   let state = {
     users: [],
     requests: [],
@@ -57,6 +57,8 @@
       link: ''
     },
     mutedPeers: {},
+    lockedPeers: {},
+    disappearSecondsByPeer: {},
     settings: {
       showOnline: true,
       theme: 'dark',
@@ -67,20 +69,48 @@
     }
   };
 
+  const unlockedPeersSession = new Set();
+
   function mergeServerState(serverState) {
     if (!serverState || typeof serverState !== 'object') return;
+    const mergedPeers = { ...(state.messagesByPeer || {}) };
+    if (serverState.messagesByPeer && typeof serverState.messagesByPeer === 'object') {
+      Object.keys(serverState.messagesByPeer).forEach((peerKey) => {
+        const cleanPeer = normUser(peerKey);
+        const srvList = Array.isArray(serverState.messagesByPeer[peerKey])
+          ? serverState.messagesByPeer[peerKey]
+          : [];
+        const locList = Array.isArray(mergedPeers[cleanPeer]) ? mergedPeers[cleanPeer] : [];
+        const byId = new Map();
+        locList.forEach((m) => {
+          if (m && m.id) byId.set(m.id, m);
+        });
+        srvList.forEach((m) => {
+          if (m && m.id) {
+            const old = byId.get(m.id);
+            byId.set(m.id, old ? { ...old, ...m, uploading: false } : { ...m, uploading: false });
+          }
+        });
+        mergedPeers[cleanPeer] = Array.from(byId.values()).sort(
+          (a, b) => (a.sentAt || 0) - (b.sentAt || 0)
+        );
+      });
+    }
+
     state = {
       ...state,
       ...serverState,
       users: Array.isArray(serverState.users) ? serverState.users : state.users,
       requests: Array.isArray(serverState.requests) ? serverState.requests : state.requests,
-      messagesByPeer: serverState.messagesByPeer || state.messagesByPeer,
+      messagesByPeer: mergedPeers,
       calls: Array.isArray(serverState.calls) ? serverState.calls : state.calls,
       customReactions: Array.isArray(serverState.customReactions) && serverState.customReactions.length
         ? serverState.customReactions
         : state.customReactions,
       profileMeta: serverState.profileMeta || state.profileMeta,
       mutedPeers: serverState.mutedPeers || state.mutedPeers,
+      lockedPeers: serverState.lockedPeers || state.lockedPeers || {},
+      disappearSecondsByPeer: serverState.disappearSecondsByPeer || state.disappearSecondsByPeer || {},
       settings: serverState.settings || state.settings
     };
   }
@@ -103,7 +133,6 @@
   let pendingAvatarTransform = { scale: 1, x: 0, y: 0 };
 
   const presenceMap = new Map();
-
   let mediaRecorder = null;
   let audioChunks = [];
   let isRecording = false;
@@ -118,9 +147,9 @@
   let ringInterval = null;
   let outgoingRingInterval = null;
   let wakeLockSentinel = null;
-  /* ---------------- [PART 1 | v2 - END]: SOCKET, EMOJIS & STATE ---------------- */
+  /* ---------------- [CHANGE 2 | v3 - END]: STATE, LOCK & DISAPPEAR STORE ---------------- */
 
-  /* ---------------- [PART 2 | v2 - START]: WEBRTC CONFIG & DOM REFS ---------------- */
+  /* ---------------- [CHANGE 3 | v3 - START]: WEBRTC & CHAT DOM REFERENCES ---------------- */
   const RTC_CONFIG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
@@ -308,9 +337,362 @@
   const forwardModal = document.getElementById('forward-modal');
   const forwardTargetsList = document.getElementById('forward-targets-list');
   const closeForwardModalBtn = document.getElementById('close-forward-modal-btn');
-  /* ---------------- [PART 2 | v2 - END]: WEBRTC CONFIG & DOM REFS ---------------- */
+  /* ---------------- [CHANGE 3 | v3 - END]: WEBRTC & CHAT DOM REFERENCES ---------------- */
 
-  /* ---------------- [PART 3 | v2 - START]: THEME, RINGTONES & HELPERS ---------------- */
+  /* ---------------- [CHANGE 4 | v3 - START]: KEYBOARD & INPUT CLEANUP ---------------- */
+  function configureCleanChatInput() {
+    if (!messageInput) return;
+    messageInput.setAttribute('autocomplete', 'off');
+    messageInput.setAttribute('autocorrect', 'off');
+    messageInput.setAttribute('autocapitalize', 'sentences');
+    messageInput.setAttribute('spellcheck', 'false');
+    messageInput.setAttribute('enterkeyhint', 'send');
+  }
+
+  configureCleanChatInput();
+  /* ---------------- [CHANGE 4 | v3 - END]: KEYBOARD & INPUT CLEANUP ---------------- */
+
+  /* ---------------- [CHANGE 5 | v3 - START]: REPLY BAR NEAR INPUT BOX ---------------- */
+  function attachReplyBarNearInput() {
+    if (!replyPreviewBar || !messageInput) return;
+    const composerEl =
+      messageInput.closest('.chat-input-bar, .composer-bar, .input-area, .message-composer') ||
+      messageInput.parentElement;
+    if (composerEl && composerEl.parentElement) {
+      composerEl.parentElement.insertBefore(replyPreviewBar, composerEl);
+      replyPreviewBar.style.order = '98';
+      composerEl.style.order = '99';
+      replyPreviewBar.style.marginBottom = '4px';
+      replyPreviewBar.style.borderRadius = '10px';
+    }
+  }
+
+  function setReplyTarget(msg) {
+    if (!msg || msg.type === 'system') return;
+    const snippet = msg.type === 'text' ? msg.text : `[${msg.type}]`;
+    replyingToMsg = {
+      id: msg.id,
+      sender: msg.sender,
+      snippet
+    };
+    replyToLabel.textContent = `@${msg.sender}`;
+    replyToSnippet.textContent = snippet;
+    attachReplyBarNearInput();
+    replyPreviewBar.classList.remove('hidden');
+    messageInput.focus();
+  }
+
+  function clearReplyTarget() {
+    replyingToMsg = null;
+    replyPreviewBar.classList.add('hidden');
+  }
+  /* ---------------- [CHANGE 5 | v3 - END]: REPLY BAR NEAR INPUT BOX ---------------- */
+
+  /* ---------------- [CHANGE 6 | v3 - START]: LONG PRESS SELECTION TOOLBAR (5 ACTIONS + COUNT) ---------------- */
+  function ensureAllSelectionToolbarButtons() {
+    if (!messageSelectionBar) return;
+    let countEl = selectedCountLabel || messageSelectionBar.querySelector('[data-sel-count]');
+    if (!countEl) {
+      countEl = document.createElement('span');
+      countEl.setAttribute('data-sel-count', '1');
+      countEl.style.fontWeight = '700';
+      countEl.style.minWidth = '20px';
+      messageSelectionBar.prepend(countEl);
+    }
+
+    const defs = [
+      { id: 'star-selected-msgs-btn', label: 'Star', handler: starSelectedMessages },
+      { id: 'selected-msg-info-btn', label: 'Info', handler: openMessageInfoModal },
+      { id: 'reply-selected-msg-btn', label: 'Reply', handler: replyToSelectedMessage },
+      { id: 'forward-selected-msgs-btn', label: 'Forward', handler: openForwardModal },
+      { id: 'delete-selected-msgs-btn', label: 'Delete', handler: deleteSelectedMessages }
+    ];
+
+    defs.forEach((d) => {
+      let btn = document.getElementById(d.id);
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = d.id;
+        btn.className = 'small-outline-btn';
+        btn.textContent = d.label;
+        messageSelectionBar.appendChild(btn);
+      } else if (!btn.textContent || !btn.textContent.trim()) {
+        btn.textContent = d.label;
+      }
+      if (!btn.dataset.boundV3) {
+        btn.dataset.boundV3 = '1';
+        btn.addEventListener('click', d.handler);
+      }
+    });
+  }
+
+  function toggleMessageMark(msgId) {
+    const prevScrollTop = messagesListEl.scrollTop;
+    if (selectedMessageIds.has(msgId)) {
+      selectedMessageIds.delete(msgId);
+    } else {
+      selectedMessageIds.add(msgId);
+    }
+    updateSelectionToolbar();
+    renderMessages(false);
+    messagesListEl.scrollTop = prevScrollTop;
+  }
+
+  function updateSelectionToolbar() {
+    ensureAllSelectionToolbarButtons();
+    const count = selectedMessageIds.size;
+    const countEl = selectedCountLabel || messageSelectionBar.querySelector('[data-sel-count]');
+
+    if (count > 0) {
+      normalSelectionBar.classList.add('hidden');
+      listSelectionBar.classList.add('hidden');
+      messageSelectionBar.classList.remove('hidden');
+      messageSelectionBar.style.display = 'flex';
+      messageSelectionBar.style.alignItems = 'center';
+      messageSelectionBar.style.gap = '6px';
+      if (countEl) countEl.textContent = String(count);
+
+      let canEditOne = false;
+      if (count === 1 && activePeer) {
+        const [onlyId] = Array.from(selectedMessageIds);
+        const targetMsg = getMessages(activePeer).find((m) => m.id === onlyId);
+        if (targetMsg) {
+          const fifteenMinMs = 15 * 60 * 1000;
+          if (targetMsg.type === 'image') {
+            canEditOne = true;
+          } else if (targetMsg.type === 'text' && targetMsg.sentAt) {
+            canEditOne = Date.now() - targetMsg.sentAt <= fifteenMinMs;
+          }
+        }
+      }
+
+      if (selectedMsgInfoBtn) {
+        selectedMsgInfoBtn.disabled = count !== 1;
+        selectedMsgInfoBtn.classList.toggle('disabled-icon', count !== 1);
+      }
+      if (replySelectedMsgBtn) {
+        replySelectedMsgBtn.disabled = count !== 1;
+        replySelectedMsgBtn.classList.toggle('disabled-icon', count !== 1);
+      }
+      if (editSelectedMsgBtn) {
+        editSelectedMsgBtn.disabled = !canEditOne;
+        editSelectedMsgBtn.classList.toggle('disabled-icon', !canEditOne);
+      }
+    } else {
+      messageSelectionBar.classList.add('hidden');
+      messageSelectionBar.style.display = '';
+      if (selectedListItems.size > 0) {
+        listSelectionBar.classList.remove('hidden');
+      } else {
+        normalSelectionBar.classList.remove('hidden');
+      }
+      if (countEl) countEl.textContent = '0';
+    }
+  }
+  /* ---------------- [CHANGE 6 | v3 - END]: LONG PRESS SELECTION TOOLBAR (5 ACTIONS + COUNT) ---------------- */
+
+  /* ---------------- [CHANGE 7 | v3 - START]: IMAGE & VIDEO LOAD / FORMAT FIX ---------------- */
+  function compressImageFileToDataUrl(file, maxSide = 960, quality = 0.78) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        if (!rawUrl.startsWith('data:image/')) {
+          resolve(rawUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width || maxSide;
+          let h = img.height || maxSide;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (_) {
+            resolve(rawUrl);
+          }
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readVideoFileAsDataUrl(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+  /* ---------------- [CHANGE 7 | v3 - END]: IMAGE & VIDEO LOAD / FORMAT FIX ---------------- */
+
+  /* ---------------- [CHANGE 8 | v3 - START]: 3-DOTS MEDIA VIEWER ---------------- */
+  function openChatMediaViewer(peer) {
+    const cleanPeer = normUser(peer || activePeer);
+    if (!cleanPeer) return;
+    const msgs = getMessages(cleanPeer);
+    const mediaItems = msgs.filter(
+      (m) => m.type === 'image' || m.type === 'video' || m.type === 'document'
+    );
+
+    utilityDrawerTitle.textContent = `Media & Docs • @${cleanPeer}`;
+    if (mediaItems.length === 0) {
+      utilityDrawerBody.innerHTML = `<div class="empty-state">No media or documents in this chat</div>`;
+      utilityDrawer.classList.remove('hidden');
+      return;
+    }
+
+    utilityDrawerBody.innerHTML = mediaItems
+      .map((m, idx) => {
+        if (m.type === 'image') {
+          return `
+            <div class="list-item" data-media-idx="${idx}">
+              <img src="${m.mediaUrl}" alt="${escapeHtml(m.fileName || 'Image')}" style="width:54px;height:54px;object-fit:cover;border-radius:8px;" />
+              <div class="item-body">
+                <div class="item-title">${escapeHtml(m.fileName || 'Photo')}</div>
+                <div class="item-sub">Image • ${escapeHtml(formatTime12h(m.sentAt))}</div>
+              </div>
+            </div>
+          `;
+        }
+        if (m.type === 'video') {
+          return `
+            <div class="list-item" data-media-idx="${idx}">
+              <video src="${m.mediaUrl}" preload="metadata" style="width:54px;height:54px;object-fit:cover;border-radius:8px;"></video>
+              <div class="item-body">
+                <div class="item-title">${escapeHtml(m.fileName || 'Video')}</div>
+                <div class="item-sub">Video • ${escapeHtml(formatTime12h(m.sentAt))}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="list-item" data-media-idx="${idx}">
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(m.fileName || 'Document')}</div>
+              <div class="item-sub">Document • ${escapeHtml(formatTime12h(m.sentAt))}</div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    utilityDrawerBody.querySelectorAll('[data-media-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const item = mediaItems[Number(el.dataset.mediaIdx)];
+        if (!item) return;
+        if (item.type === 'document') {
+          openDocumentViewer(item);
+          return;
+        }
+        infoModalBody.innerHTML = item.type === 'image'
+          ? `<img src="${item.mediaUrl}" alt="Media" style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto;" />`
+          : `<video src="${item.mediaUrl}" controls autoplay playsinline style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto;"></video>`;
+        modalBackdrop.classList.remove('hidden');
+        infoModal.classList.remove('hidden');
+      });
+    });
+
+    utilityDrawer.classList.remove('hidden');
+  }
+  /* ---------------- [CHANGE 8 | v3 - END]: 3-DOTS MEDIA VIEWER ---------------- */
+
+  /* ---------------- [CHANGE 9 | v3 - START]: DISAPPEARING MESSAGES & CHAT LOCK ---------------- */
+  function pruneExpiredDisappearingMessages(peer) {
+    const cleanPeer = normUser(peer);
+    if (!cleanPeer) return false;
+    const sec = Number((state.disappearSecondsByPeer && state.disappearSecondsByPeer[cleanPeer]) || 0);
+    if (!sec || sec <= 0) return false;
+    const msgs = getMessages(cleanPeer);
+    const cutoff = Date.now() - sec * 1000;
+    const kept = msgs.filter((m) => !m.sentAt || m.sentAt > cutoff);
+    if (kept.length !== msgs.length) {
+      state.messagesByPeer[cleanPeer] = kept;
+      return true;
+    }
+    return false;
+  }
+
+  setInterval(() => {
+    if (!currentUser) return;
+    let changed = false;
+    Object.keys(state.disappearSecondsByPeer || {}).forEach((peer) => {
+      if (pruneExpiredDisappearingMessages(peer)) changed = true;
+    });
+    if (changed) {
+      syncStateToServer();
+      if (activePeer) renderMessages(false);
+      renderChatsTab();
+    }
+  }, 5000);
+
+  function canOpenPeerChat(peer) {
+    const cleanPeer = normUser(peer);
+    const isLocked = Boolean(state.lockedPeers && state.lockedPeers[cleanPeer]);
+    if (!isLocked || unlockedPeersSession.has(cleanPeer)) return true;
+    const ok = window.confirm(`Chat with @${cleanPeer} is locked. Unlock and open?`);
+    if (ok) {
+      unlockedPeersSession.add(cleanPeer);
+      return true;
+    }
+    return false;
+  }
+  /* ---------------- [CHANGE 9 | v3 - END]: DISAPPEARING MESSAGES & CHAT LOCK ---------------- */
+
+  /* ---------------- [CHANGE 10 | v3 - START]: PORTRAIT FULLSCREEN VIDEO & LIVE END TIME ---------------- */
+  function applyPortraitFullScreenVideoLayout() {
+    const isVideoCallActive = !callOverlay.classList.contains('hidden') && callKind === 'video';
+    if (remoteVideoFrame) {
+      remoteVideoFrame.style.position = isVideoCallActive ? 'fixed' : '';
+      remoteVideoFrame.style.inset = isVideoCallActive ? '0' : '';
+      remoteVideoFrame.style.width = isVideoCallActive ? '100vw' : '';
+      remoteVideoFrame.style.height = isVideoCallActive ? '100dvh' : '';
+      remoteVideoFrame.style.zIndex = isVideoCallActive ? '1' : '';
+    }
+    if (remoteVideoEl) {
+      remoteVideoEl.style.width = isVideoCallActive ? '100%' : '';
+      remoteVideoEl.style.height = isVideoCallActive ? '100%' : '';
+      remoteVideoEl.style.objectFit = isVideoCallActive ? 'cover' : '';
+    }
+    if (localVideoEl) {
+      localVideoEl.style.zIndex = isVideoCallActive ? '3' : '';
+      if (isVideoCallActive) {
+        localVideoEl.style.width = '104px';
+        localVideoEl.style.height = '156px';
+        localVideoEl.style.objectFit = 'cover';
+      }
+    }
+  }
+
+  function formatLiveLocationEndTimeLabel(msg) {
+    if (!msg || !msg.location) return '';
+    if (msg.location.mode !== 'live' || !msg.location.durationMinutes) {
+      return 'Current Location';
+    }
+    const baseTime = msg.location.startedAt || msg.sentAt || Date.now();
+    const endTs = baseTime + Number(msg.location.durationMinutes) * 60 * 1000;
+    return `Live (${msg.location.durationMinutes}m) • Ends ${formatTime12h(endTs)}`;
+  }
+  /* ---------------- [CHANGE 10 | v3 - END]: PORTRAIT FULLSCREEN VIDEO & LIVE END TIME ---------------- */
+
   function syncStateToServer() {
     if (!currentUser) return;
     socket.emit('sync-user-state', {
@@ -481,9 +863,7 @@
       await remoteVideoEl.play();
     } catch (_) {}
   }
-  /* ---------------- [PART 3 | v2 - END]: THEME, RINGTONES & HELPERS ---------------- */
 
-  /* ---------------- [PART 4 | v2 - START]: WEBRTC CALL & MEDIA ENGINE ---------------- */
   function setupMovableSelfView() {
     let dragging = false;
     let offsetX = 0;
@@ -505,8 +885,8 @@
     window.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const stageRect = document.getElementById('call-stage').getBoundingClientRect();
-      const elW = localVideoEl.offsetWidth || 112;
-      const elH = localVideoEl.offsetHeight || 148;
+      const elW = localVideoEl.offsetWidth || 104;
+      const elH = localVideoEl.offsetHeight || 156;
       let nextLeft = e.clientX - stageRect.left - offsetX;
       let nextTop = e.clientY - stageRect.top - offsetY;
       nextLeft = Math.max(8, Math.min(nextLeft, stageRect.width - elW - 8));
@@ -543,6 +923,7 @@
     toggleVideoBtn.classList.toggle('active-toggle', isVideoEnabled);
     toggleMuteBtn.classList.toggle('active-toggle', isMuted);
     toggleSpeakerBtn.classList.toggle('active-toggle', isSpeakerOn);
+    applyPortraitFullScreenVideoLayout();
   }
 
   async function flushPendingIceCandidates() {
@@ -690,6 +1071,7 @@
     noAnswerBar.classList.add('hidden');
     activeCallControls.classList.remove('hidden');
     callOverlay.classList.remove('hidden');
+    applyPortraitFullScreenVideoLayout();
     acquireCallWakeLock();
     playOutgoingCallingTone();
 
@@ -850,10 +1232,9 @@
     incomingCallBar.classList.add('hidden');
     noAnswerBar.classList.add('hidden');
     activeCallControls.classList.add('hidden');
+    applyPortraitFullScreenVideoLayout();
   }
-  /* ---------------- [PART 4 | v2 - END]: WEBRTC CALL & MEDIA ENGINE ---------------- */
 
-  /* ---------------- [PART 5 | v2 - START]: UI RENDERING, EVENTS & SOCKET HANDLERS ---------------- */
   function formatPresenceSingleLine(peer) {
     const clean = normUser(peer);
     if (!clean) return 'Offline';
@@ -1192,8 +1573,12 @@
     const me = normUser(currentUser && currentUser.username);
     const peer = normUser(peerUsername);
     if (!peer || peer === me) return;
+    if (!canOpenPeerChat(peer)) return;
 
     ensureAcceptedConnection(peer);
+    if (pruneExpiredDisappearingMessages(peer)) {
+      syncStateToServer();
+    }
 
     activePeer = peer;
     replyingToMsg = null;
@@ -1668,6 +2053,8 @@
     const msgs = getMessages(activePeer);
     const mediaCount = msgs.filter((m) => m.type === 'image' || m.type === 'video' || m.type === 'document').length;
     const isMutedPeer = Boolean(state.mutedPeers && state.mutedPeers[activePeer]);
+    const isLockedPeer = Boolean(state.lockedPeers && state.lockedPeers[activePeer]);
+    const disappearSec = Number((state.disappearSecondsByPeer && state.disappearSecondsByPeer[activePeer]) || 0);
 
     peerInfoBody.innerHTML = `
       <div class="profile-hero">
@@ -1680,17 +2067,56 @@
           <span>Mute notifications</span>
           <strong>${isMutedPeer ? 'Muted' : 'Off'}</strong>
         </div>
-        <div class="profile-row"><span>Media, links and docs</span><span>${mediaCount}</span></div>
-        <div class="profile-row"><span>Disappearing messages</span><span>Off</span></div>
-        <div class="profile-row"><span>Chat lock</span><span>Off</span></div>
+        <div class="profile-row" id="peer-open-media-row">
+          <span>Media, links and docs</span>
+          <strong>${mediaCount} ›</strong>
+        </div>
+        <div class="profile-row" id="peer-toggle-disappear-row">
+          <span>Disappearing messages</span>
+          <strong>${disappearSec > 0 ? `${disappearSec}s` : 'Off'}</strong>
+        </div>
+        <div class="profile-row" id="peer-toggle-lock-row">
+          <span>Chat lock</span>
+          <strong>${isLockedPeer ? 'Locked' : 'Off'}</strong>
+        </div>
       </div>
     `;
+
     document.getElementById('peer-toggle-mute-row').addEventListener('click', () => {
       if (!state.mutedPeers) state.mutedPeers = {};
       state.mutedPeers[activePeer] = !state.mutedPeers[activePeer];
       syncStateToServer();
       openPeerInfoDrawer();
     });
+
+    document.getElementById('peer-open-media-row').addEventListener('click', () => {
+      peerInfoDrawer.classList.add('hidden');
+      openChatMediaViewer(activePeer);
+    });
+
+    document.getElementById('peer-toggle-disappear-row').addEventListener('click', () => {
+      if (!state.disappearSecondsByPeer) state.disappearSecondsByPeer = {};
+      const cur = Number(state.disappearSecondsByPeer[activePeer] || 0);
+      const next = cur === 0 ? 60 : cur === 60 ? 300 : 0;
+      state.disappearSecondsByPeer[activePeer] = next;
+      syncStateToServer();
+      openPeerInfoDrawer();
+    });
+
+    document.getElementById('peer-toggle-lock-row').addEventListener('click', () => {
+      if (!state.lockedPeers) state.lockedPeers = {};
+      const nextLocked = !state.lockedPeers[activePeer];
+      state.lockedPeers[activePeer] = nextLocked;
+      if (nextLocked) {
+        unlockedPeersSession.add(activePeer);
+      } else {
+        unlockedPeersSession.delete(activePeer);
+      }
+      syncStateToServer();
+      renderChatsTab();
+      openPeerInfoDrawer();
+    });
+
     peerInfoDrawer.classList.remove('hidden');
   }
 
@@ -1698,25 +2124,6 @@
     moreMenu.classList.add('hidden');
     emojiPickerPanel.classList.add('hidden');
     attachMenuPanel.classList.add('hidden');
-  }
-
-  function setReplyTarget(msg) {
-    if (!msg || msg.type === 'system') return;
-    const snippet = msg.type === 'text' ? msg.text : `[${msg.type}]`;
-    replyingToMsg = {
-      id: msg.id,
-      sender: msg.sender,
-      snippet
-    };
-    replyToLabel.textContent = `@${msg.sender}`;
-    replyToSnippet.textContent = snippet;
-    replyPreviewBar.classList.remove('hidden');
-    messageInput.focus();
-  }
-
-  function clearReplyTarget() {
-    replyingToMsg = null;
-    replyPreviewBar.classList.add('hidden');
   }
 
   function updateComposerActionState() {
@@ -1816,57 +2223,6 @@
         <span class="tick ${c3}">${checkSvg}</span>
       </span>
     `;
-  }
-
-  function toggleMessageMark(msgId) {
-    const prevScrollTop = messagesListEl.scrollTop;
-    if (selectedMessageIds.has(msgId)) {
-      selectedMessageIds.delete(msgId);
-    } else {
-      selectedMessageIds.add(msgId);
-    }
-    updateSelectionToolbar();
-    renderMessages(false);
-    messagesListEl.scrollTop = prevScrollTop;
-  }
-
-  function updateSelectionToolbar() {
-    const count = selectedMessageIds.size;
-    if (count > 0) {
-      normalSelectionBar.classList.add('hidden');
-      listSelectionBar.classList.add('hidden');
-      messageSelectionBar.classList.remove('hidden');
-      selectedCountLabel.textContent = `${count}`;
-
-      let canEditOne = false;
-      if (count === 1 && activePeer) {
-        const [onlyId] = Array.from(selectedMessageIds);
-        const targetMsg = getMessages(activePeer).find((m) => m.id === onlyId);
-        if (targetMsg) {
-          const fifteenMinMs = 15 * 60 * 1000;
-          if (targetMsg.type === 'image') {
-            canEditOne = true;
-          } else if (targetMsg.type === 'text' && targetMsg.sentAt) {
-            canEditOne = Date.now() - targetMsg.sentAt <= fifteenMinMs;
-          }
-        }
-      }
-
-      selectedMsgInfoBtn.disabled = count !== 1;
-      selectedMsgInfoBtn.classList.toggle('disabled-icon', count !== 1);
-      replySelectedMsgBtn.disabled = count !== 1;
-      replySelectedMsgBtn.classList.toggle('disabled-icon', count !== 1);
-      editSelectedMsgBtn.disabled = !canEditOne;
-      editSelectedMsgBtn.classList.toggle('disabled-icon', !canEditOne);
-    } else {
-      messageSelectionBar.classList.add('hidden');
-      if (selectedListItems.size > 0) {
-        listSelectionBar.classList.remove('hidden');
-      } else {
-        normalSelectionBar.classList.remove('hidden');
-      }
-      selectedCountLabel.textContent = '0';
-    }
   }
 
   function openEditMessageModal() {
@@ -2241,7 +2597,7 @@
         ? `<div class="msg-reply-quote"><strong>@${escapeHtml(msg.replyTo.sender)}</strong>: ${escapeHtml(msg.replyTo.snippet)}</div>`
         : '';
 
-      const loadingOverlayHtml = msg.uploading
+      const loadingOverlayHtml = msg.uploading && !msg.mediaUrl
         ? `<div class="media-loading-overlay"><div class="spinner-ring"></div><span>Sending...</span></div>`
         : '';
 
@@ -2254,7 +2610,7 @@
         contentHtml = `
           <div class="media-frame-wrap">
             ${loadingOverlayHtml}
-            <img class="msg-image" style="${styleAttr}" src="${msg.mediaUrl}" alt="${escapeHtml(msg.fileName || 'image')}" />
+            ${msg.mediaUrl ? `<img class="msg-image" style="${styleAttr}" src="${msg.mediaUrl}" alt="${escapeHtml(msg.fileName || 'image')}" />` : ''}
           </div>
           ${msg.text ? `<div class="msg-text">${formatRichTextHtml(msg.text)}</div>` : ''}
         `;
@@ -2262,7 +2618,7 @@
         contentHtml = `
           <div class="media-frame-wrap">
             ${loadingOverlayHtml}
-            <video class="msg-video" controls playsinline preload="metadata" src="${msg.mediaUrl}"></video>
+            ${msg.mediaUrl ? `<video class="msg-video" controls playsinline preload="metadata" src="${msg.mediaUrl}"></video>` : ''}
           </div>
           ${msg.text ? `<div class="msg-text">${formatRichTextHtml(msg.text)}</div>` : ''}
         `;
@@ -2307,10 +2663,7 @@
           </div>
         `;
       } else if (msg.type === 'location') {
-        const timerSuffix = msg.location.mode === 'live' && msg.location.durationMinutes
-          ? ` (${msg.location.durationMinutes}m)`
-          : '';
-        const modeLabel = (msg.location.mode === 'live' ? 'Live Location' : 'Current Location') + timerSuffix;
+        const modeLabel = formatLiveLocationEndTimeLabel(msg);
         const mapsUrl = `https://www.google.com/maps?q=${msg.location.lat},${msg.location.lng}`;
         contentHtml = `
           <div class="msg-loc-card">
@@ -2568,13 +2921,16 @@
             const unread = getUnreadCountForPeer(peer);
             const isSelected = selectedListItems.has(`chat:${peer}`);
             const isMuted = Boolean(state.mutedPeers && state.mutedPeers[peer]);
-            const preview = last
-              ? last.type === 'text'
-                ? last.text
-                : last.type === 'call'
-                  ? `${last.callSummary && last.callSummary.kind === 'video' ? 'Video call' : 'Voice call'}`
-                  : `[${last.type}]`
-              : '';
+            const isLocked = Boolean(state.lockedPeers && state.lockedPeers[peer]);
+            const preview = isLocked
+              ? 'Locked chat'
+              : last
+                ? last.type === 'text'
+                  ? last.text
+                  : last.type === 'call'
+                    ? `${last.callSummary && last.callSummary.kind === 'video' ? 'Video call' : 'Voice call'}`
+                    : `[${last.type}]`
+                : '';
             const timeLabel = last ? formatTime12h(last.sentAt) : '';
 
             return `
@@ -2582,7 +2938,7 @@
                 ${renderAvatarHtml(u, 'avatar-circle')}
                 <div class="item-body">
                   <div class="item-top-line">
-                    <span class="item-title">${escapeHtml(u.displayName)} <span class="muted">@${escapeHtml(peer)}</span> ${isMuted ? '<span class="muted">• Muted</span>' : ''}</span>
+                    <span class="item-title">${escapeHtml(u.displayName)} <span class="muted">@${escapeHtml(peer)}</span> ${isLocked ? '<span class="muted">• Locked</span>' : ''} ${isMuted ? '<span class="muted">• Muted</span>' : ''}</span>
                     <span class="item-time">${escapeHtml(timeLabel)}</span>
                   </div>
                   <div class="item-sub">${escapeHtml(preview)}</div>
@@ -2935,7 +3291,48 @@
     updateBadges();
   }
 
+  function ensureEmojiCategoryTabs() {
+    if (!emojiPickerPanel) return;
+    const catKeys = Object.keys(EMOJI_CATEGORIES);
+    let catBar = emojiPickerPanel.querySelector('.emoji-cat-bar');
+    if (!catBar) {
+      catBar = document.createElement('div');
+      catBar.className = 'emoji-cat-bar';
+      catBar.style.display = 'flex';
+      catBar.style.flexWrap = 'wrap';
+      catBar.style.gap = '4px';
+      catBar.style.padding = '6px';
+      emojiPickerPanel.prepend(catBar);
+    }
+
+    const labels = {
+      smileys: 'Smileys',
+      gestures: 'Gestures',
+      hearts: 'Hearts',
+      nature: 'Nature',
+      objects: 'Objects',
+      symbols: 'Symbols'
+    };
+
+    catBar.innerHTML = catKeys
+      .map(
+        (k) => `<button type="button" class="emoji-cat-btn ${activeEmojiCategory === k ? 'active' : ''}" data-cat="${escapeHtml(k)}">${escapeHtml(labels[k] || k)}</button>`
+      )
+      .join('');
+
+    catBar.querySelectorAll('.emoji-cat-btn').forEach((catBtn) => {
+      catBtn.addEventListener('click', () => {
+        activeEmojiCategory = catBtn.dataset.cat;
+        catBar.querySelectorAll('.emoji-cat-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cat === activeEmojiCategory);
+        });
+        renderEmojiGrid();
+      });
+    });
+  }
+
   function renderEmojiGrid() {
+    ensureEmojiCategoryTabs();
     const baseList = EMOJI_CATEGORIES[activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
     const filter = (emojiSearchInput.value || '').trim().toLowerCase();
     const list = filter ? baseList.filter((e) => e.includes(filter)) : baseList;
@@ -3048,7 +3445,8 @@
         pendingLocation = {
           mode,
           lat: pos.coords.latitude,
-          lng: pos.coords.longitude
+          lng: pos.coords.longitude,
+          startedAt: Date.now()
         };
         selectedLiveMinutes = 15;
         locConfirmModeText.textContent = mode === 'live' ? 'Live Location' : 'Current Location';
@@ -3096,9 +3494,13 @@
 
   sendLocConfirmBtn.addEventListener('click', () => {
     if (!pendingLocation || !activePeer) return;
+    const startedAt = pendingLocation.startedAt || Date.now();
+    const durationMinutes = pendingLocation.mode === 'live' ? selectedLiveMinutes : null;
     const locToSend = {
       ...pendingLocation,
-      durationMinutes: pendingLocation.mode === 'live' ? selectedLiveMinutes : null
+      startedAt,
+      durationMinutes,
+      endsAt: durationMinutes ? startedAt + durationMinutes * 60 * 1000 : null
     };
     const targetPeerForLive = activePeer;
     pendingLocation = null;
@@ -3183,6 +3585,9 @@
     loginScreen.classList.remove('active');
     chatScreen.classList.add('active');
     ensureUserExists(currentUser.username, currentUser.displayName);
+    configureCleanChatInput();
+    ensureAllSelectionToolbarButtons();
+    ensureEmojiCategoryTabs();
     applyAccessibilityAndTheme();
     switchTab('chats', false);
 
@@ -3322,12 +3727,15 @@
   headerVoiceCallBtn.addEventListener('click', () => {
     if (activePeer) startOutgoingCall(activePeer, 'voice');
   });
-  openPeerInfoBtn.addEventListener('click', openPeerInfoDrawer);
+  openPeerInfoBtn.addEventListener('click', () => {
+    if (activePeer) openChatMediaViewer(activePeer);
+  });
   closePeerInfoBtn.addEventListener('click', () => peerInfoDrawer.classList.add('hidden'));
   cancelReplyBtn.addEventListener('click', clearReplyTarget);
 
   callMinimizeBtn.addEventListener('click', () => {
     callOverlay.classList.add('hidden');
+    applyPortraitFullScreenVideoLayout();
   });
   attendCallBtn.addEventListener('click', attendIncomingCall);
   cutIncomingCallBtn.addEventListener('click', rejectIncomingCall);
@@ -3434,13 +3842,13 @@
     updateSelectionToolbar();
     renderMessages(false);
   });
-  starSelectedMsgsBtn.addEventListener('click', starSelectedMessages);
-  editSelectedMsgBtn.addEventListener('click', openEditMessageModal);
-  replySelectedMsgBtn.addEventListener('click', replyToSelectedMessage);
-  copySelectedMsgsBtn.addEventListener('click', copySelectedMessages);
-  deleteSelectedMsgsBtn.addEventListener('click', deleteSelectedMessages);
-  selectedMsgInfoBtn.addEventListener('click', openMessageInfoModal);
-  forwardSelectedMsgsBtn.addEventListener('click', openForwardModal);
+  if (starSelectedMsgsBtn) starSelectedMsgsBtn.addEventListener('click', starSelectedMessages);
+  if (editSelectedMsgBtn) editSelectedMsgBtn.addEventListener('click', openEditMessageModal);
+  if (replySelectedMsgBtn) replySelectedMsgBtn.addEventListener('click', replyToSelectedMessage);
+  if (copySelectedMsgsBtn) copySelectedMsgsBtn.addEventListener('click', copySelectedMessages);
+  if (deleteSelectedMsgsBtn) deleteSelectedMsgsBtn.addEventListener('click', deleteSelectedMessages);
+  if (selectedMsgInfoBtn) selectedMsgInfoBtn.addEventListener('click', openMessageInfoModal);
+  if (forwardSelectedMsgsBtn) forwardSelectedMsgsBtn.addEventListener('click', openForwardModal);
   closeInfoModalBtn.addEventListener('click', closeInfoModal);
   closeForwardModalBtn.addEventListener('click', () => {
     forwardModal.classList.add('hidden');
@@ -3453,16 +3861,6 @@
     ) {
       modalBackdrop.classList.add('hidden');
     }
-  });
-
-  document.querySelectorAll('.emoji-cat-btn').forEach((catBtn) => {
-    catBtn.addEventListener('click', () => {
-      activeEmojiCategory = catBtn.dataset.cat;
-      document.querySelectorAll('.emoji-cat-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.cat === activeEmojiCategory);
-      });
-      renderEmojiGrid();
-    });
   });
 
   emojiBtn.addEventListener('click', (e) => {
@@ -3487,7 +3885,7 @@
     galleryInput.click();
   });
 
-  galleryInput.addEventListener('change', (e) => {
+  galleryInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file || !activePeer) return;
     const targetPeer = activePeer;
@@ -3503,19 +3901,16 @@
       uploading: true
     });
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      pendingImg.mediaUrl = reader.result;
-      pendingImg.uploading = false;
-      renderMessages(false);
-      syncStateToServer();
-      socket.emit('send-message', {
-        ...pendingImg,
-        from: normUser(currentUser.username),
-        to: normUser(targetPeer)
-      });
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await compressImageFileToDataUrl(file);
+    pendingImg.mediaUrl = dataUrl || '';
+    pendingImg.uploading = false;
+    renderMessages(false);
+    syncStateToServer();
+    socket.emit('send-message', {
+      ...pendingImg,
+      from: normUser(currentUser.username),
+      to: normUser(targetPeer)
+    });
     e.target.value = '';
   });
 
@@ -3524,7 +3919,7 @@
     videoInput.click();
   });
 
-  videoInput.addEventListener('change', (e) => {
+  videoInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file || !activePeer) return;
     const targetPeer = activePeer;
@@ -3540,19 +3935,16 @@
       uploading: true
     });
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      pendingVid.mediaUrl = reader.result;
-      pendingVid.uploading = false;
-      renderMessages(false);
-      syncStateToServer();
-      socket.emit('send-message', {
-        ...pendingVid,
-        from: normUser(currentUser.username),
-        to: normUser(targetPeer)
-      });
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await readVideoFileAsDataUrl(file);
+    pendingVid.mediaUrl = dataUrl || '';
+    pendingVid.uploading = false;
+    renderMessages(false);
+    syncStateToServer();
+    socket.emit('send-message', {
+      ...pendingVid,
+      from: normUser(currentUser.username),
+      to: normUser(targetPeer)
+    });
     e.target.value = '';
   });
 
@@ -3666,7 +4058,7 @@
   sendLockedAudioBtn.addEventListener('click', () => stopAudioRecording(true));
 
   socket.on('session-superseded', () => {
-    logoutUser(false);
+    // Keep session active across devices/reconnects
   });
 
   socket.on('connect', () => {
@@ -3989,9 +4381,8 @@
       hideReactionPopover();
     }
   });
-  /* ---------------- [PART 5 | v2 - END]: UI RENDERING, EVENTS & SOCKET HANDLERS ---------------- */
 })();
 
 /* =====================================================================
- * END OF FILE: public/app.js | EDIT VERSION: v2
+ * END OF FILE: public/app.js | EDIT VERSION: v3
  * ===================================================================== */
