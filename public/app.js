@@ -1,4 +1,9 @@
+/* =====================================================================
+ * FILE: public/app.js | EDIT VERSION: v2 (Calls, Ringtone, Speaker & Media Polish)
+ * ===================================================================== */
+
 (() => {
+  /* ---------------- [PART 1 | v2 - START]: SOCKET, EMOJIS & STATE ---------------- */
   const socket = io();
 
   const DEFAULT_REACTIONS = ['❤️', '😂', '😮', '😢', '👍'];
@@ -111,16 +116,20 @@
   let liveLocationExpiryTimer = null;
   let reactionTargetMsgId = null;
   let ringInterval = null;
+  let outgoingRingInterval = null;
+  let wakeLockSentinel = null;
+  /* ---------------- [PART 1 | v2 - END]: SOCKET, EMOJIS & STATE ---------------- */
 
+  /* ---------------- [PART 2 | v2 - START]: WEBRTC CONFIG & DOM REFS ---------------- */
   const RTC_CONFIG = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun.stunprotocol.org:3478" },
-    { urls: "stun:stun.services.mozilla.com:3478" }
-  ]
-};
-  
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.stunprotocol.org:3478' },
+      { urls: 'stun:stun.services.mozilla.com:3478' }
+    ]
+  };
+
   let pc = null;
   let localStream = null;
   let remoteStream = null;
@@ -132,7 +141,7 @@
   let callDurationInterval = null;
   let callSeconds = 0;
   let isMuted = false;
-  let isSpeakerOn = true;
+  let isSpeakerOn = false;
   let isVideoEnabled = false;
 
   const loginScreen = document.getElementById('login-screen');
@@ -299,7 +308,9 @@
   const forwardModal = document.getElementById('forward-modal');
   const forwardTargetsList = document.getElementById('forward-targets-list');
   const closeForwardModalBtn = document.getElementById('close-forward-modal-btn');
+  /* ---------------- [PART 2 | v2 - END]: WEBRTC CONFIG & DOM REFS ---------------- */
 
+  /* ---------------- [PART 3 | v2 - START]: THEME, RINGTONES & HELPERS ---------------- */
   function syncStateToServer() {
     if (!currentUser) return;
     socket.emit('sync-user-state', {
@@ -374,27 +385,34 @@
     }
   }
 
+  function playTonePattern(freq1, freq2, gainPeak, durationSec) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq1, now);
+      if (freq2) {
+        osc.frequency.setValueAtTime(freq2, now + durationSec * 0.5);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.01, gainPeak), now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.03);
+      setTimeout(() => ctx.close().catch(() => {}), Math.round((durationSec + 0.15) * 1000));
+    } catch (_) {}
+  }
+
   function playIncomingRingTone() {
     stopIncomingRingTone();
     if (!state.settings || state.settings.soundAlert === false) return;
-    const triggerBeep = () => {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(760, ctx.currentTime);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.46);
-        setTimeout(() => ctx.close().catch(() => {}), 600);
-      } catch (_) {}
-    };
+    const triggerBeep = () => playTonePattern(760, 920, 0.14, 0.45);
     triggerBeep();
     ringInterval = setInterval(triggerBeep, 1500);
   }
@@ -406,6 +424,436 @@
     }
   }
 
+  function playOutgoingCallingTone() {
+    stopOutgoingCallingTone();
+    if (!state.settings || state.settings.soundAlert === false) return;
+    const triggerRingback = () => playTonePattern(440, 440, 0.05, 0.65);
+    triggerRingback();
+    outgoingRingInterval = setInterval(triggerRingback, 2200);
+  }
+
+  function stopOutgoingCallingTone() {
+    if (outgoingRingInterval) {
+      clearInterval(outgoingRingInterval);
+      outgoingRingInterval = null;
+    }
+  }
+
+  function stopAllCallTones() {
+    stopIncomingRingTone();
+    stopOutgoingCallingTone();
+  }
+
+  async function acquireCallWakeLock() {
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+
+  async function releaseCallWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
+
+  async function applyAudioOutputRouting() {
+    remoteVideoEl.muted = false;
+    if (typeof remoteVideoEl.setSinkId === 'function') {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter((d) => d.kind === 'audiooutput');
+        if (outputs.length > 0) {
+          const speakerDev = outputs.find((d) => /speaker|loud/i.test(d.label));
+          const earpieceDev = outputs.find((d) => /earpiece|handset|receiver/i.test(d.label));
+          const targetDev = isSpeakerOn ? (speakerDev || outputs[0]) : (earpieceDev || outputs[0]);
+          if (targetDev && targetDev.deviceId) {
+            await remoteVideoEl.setSinkId(targetDev.deviceId);
+          }
+        }
+      } catch (_) {}
+    }
+    try {
+      await remoteVideoEl.play();
+    } catch (_) {}
+  }
+  /* ---------------- [PART 3 | v2 - END]: THEME, RINGTONES & HELPERS ---------------- */
+
+  /* ---------------- [PART 4 | v2 - START]: WEBRTC CALL & MEDIA ENGINE ---------------- */
+  function setupMovableSelfView() {
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    localVideoEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      const rect = localVideoEl.getBoundingClientRect();
+      const stageRect = document.getElementById('call-stage').getBoundingClientRect();
+      localVideoEl.style.right = 'auto';
+      localVideoEl.style.bottom = 'auto';
+      localVideoEl.style.left = `${rect.left - stageRect.left}px`;
+      localVideoEl.style.top = `${rect.top - stageRect.top}px`;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const stageRect = document.getElementById('call-stage').getBoundingClientRect();
+      const elW = localVideoEl.offsetWidth || 112;
+      const elH = localVideoEl.offsetHeight || 148;
+      let nextLeft = e.clientX - stageRect.left - offsetX;
+      let nextTop = e.clientY - stageRect.top - offsetY;
+      nextLeft = Math.max(8, Math.min(nextLeft, stageRect.width - elW - 8));
+      nextTop = Math.max(8, Math.min(nextTop, stageRect.height - elH - 8));
+      localVideoEl.style.left = `${nextLeft}px`;
+      localVideoEl.style.top = `${nextTop}px`;
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+  }
+
+  setupMovableSelfView();
+
+  function setCallAvatarView(peer) {
+    const u = getUserObj(peer);
+    const letter = (u.displayName || peer || 'U').slice(0, 1).toUpperCase();
+    if (u.avatarUrl) {
+      callAvatarCircle.innerHTML = `<img src="${u.avatarUrl}" alt="${escapeHtml(letter)}" />`;
+    } else {
+      callAvatarCircle.textContent = letter;
+    }
+  }
+
+  function syncVideoStageUI() {
+    const hasRemoteVideo = Boolean(
+      remoteStream && remoteStream.getVideoTracks().some((t) => t.enabled && !t.muted)
+    );
+    const showVideo = callKind === 'video' && (isVideoEnabled || hasRemoteVideo);
+    remoteVideoFrame.classList.toggle('hidden', !showVideo);
+    localVideoEl.classList.toggle('hidden', !(callKind === 'video' && isVideoEnabled));
+    callAvatarWrap.classList.toggle('hidden', showVideo);
+    toggleVideoBtn.classList.toggle('active-toggle', isVideoEnabled);
+    toggleMuteBtn.classList.toggle('active-toggle', isMuted);
+    toggleSpeakerBtn.classList.toggle('active-toggle', isSpeakerOn);
+  }
+
+  async function flushPendingIceCandidates() {
+    if (!pc || !pc.remoteDescription) return;
+    while (pendingIceCandidates.length > 0) {
+      const cand = pendingIceCandidates.shift();
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch (_) {}
+    }
+  }
+
+  async function createPeerConnection(targetPeer) {
+    if (pc) {
+      pc.close();
+      pc = null;
+    }
+    remoteStream = new MediaStream();
+    remoteVideoEl.srcObject = remoteStream;
+    remoteVideoEl.muted = false;
+    pendingIceCandidates = [];
+
+    pc = new RTCPeerConnection(RTC_CONFIG);
+
+    pc.onicecandidate = (ev) => {
+      if (ev.candidate && targetPeer) {
+        socket.emit('call-ice-candidate', {
+          from: normUser(currentUser.username),
+          to: normUser(targetPeer),
+          candidate: ev.candidate
+        });
+      }
+    };
+
+    pc.ontrack = (ev) => {
+      if (ev.track) {
+        remoteStream.addTrack(ev.track);
+      } else if (ev.streams && ev.streams[0]) {
+        ev.streams[0].getTracks().forEach((tr) => remoteStream.addTrack(tr));
+      }
+      remoteVideoEl.srcObject = remoteStream;
+      applyAudioOutputRouting();
+      syncVideoStageUI();
+    };
+
+    try {
+      const videoConstraints = callKind === 'video'
+        ? {
+            width: { ideal: 640, max: 640 },
+            height: { ideal: 480, max: 480 },
+            frameRate: { ideal: 20, max: 24 },
+            facingMode: 'user'
+          }
+        : false;
+
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1
+        },
+        video: videoConstraints
+      });
+      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      if (callKind === 'video') {
+        localVideoEl.srcObject = localStream;
+        localVideoEl.play().catch(() => {});
+        isVideoEnabled = localStream.getVideoTracks().length > 0;
+      } else {
+        isVideoEnabled = false;
+      }
+    } catch (_) {
+      localStream = null;
+      isVideoEnabled = false;
+    }
+
+    syncVideoStageUI();
+  }
+
+  function startCallTimer() {
+    clearInterval(callDurationInterval);
+    callSeconds = 0;
+    callTimerLabel.textContent = '00:00';
+    callDurationInterval = setInterval(() => {
+      callSeconds += 1;
+      callTimerLabel.textContent = formatDuration(callSeconds);
+    }, 1000);
+  }
+
+  function clearCallTimers() {
+    clearTimeout(callNoAnswerTimer);
+    callNoAnswerTimer = null;
+    clearInterval(callDurationInterval);
+    callDurationInterval = null;
+    stopAllCallTones();
+  }
+
+  function logCallRecord(peer, kind, status) {
+    const cleanPeer = normUser(peer);
+    if (!cleanPeer) return;
+    state.calls.push({ peer: cleanPeer, kind, status, at: Date.now() });
+    if (getRelationWith(cleanPeer) === 'accepted') {
+      const msgs = getMessages(cleanPeer);
+      const now = Date.now();
+      msgs.push({
+        id: 'call_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        sender: normUser(currentUser.username),
+        to: cleanPeer,
+        type: 'call',
+        text: '',
+        callSummary: { kind, status },
+        starred: false,
+        sentAt: now,
+        receivedAt: now,
+        readAt: null,
+        reactions: []
+      });
+    }
+    syncStateToServer();
+    renderCallsTab();
+    renderChatsTab();
+    updateBadges();
+    if (activePeer === cleanPeer) renderMessages(false);
+  }
+
+  async function startOutgoingCall(peer, kind) {
+    const cleanPeer = normUser(peer);
+    if (!cleanPeer || !currentUser) return;
+
+    cleanupCallMediaAndOverlay();
+    callPeer = cleanPeer;
+    callKind = kind === 'video' ? 'video' : 'voice';
+    isMuted = false;
+    isSpeakerOn = callKind === 'video';
+    incomingOfferPayload = null;
+
+    callPeerName.textContent = getUserDisplayName(cleanPeer);
+    callStatusLabel.textContent = callKind === 'video' ? 'Video calling...' : 'Calling...';
+    callTimerLabel.textContent = '00:00';
+    callAvatarCircle.classList.add('call-ring-anim');
+    setCallAvatarView(cleanPeer);
+
+    incomingCallBar.classList.add('hidden');
+    noAnswerBar.classList.add('hidden');
+    activeCallControls.classList.remove('hidden');
+    callOverlay.classList.remove('hidden');
+    acquireCallWakeLock();
+    playOutgoingCallingTone();
+
+    await createPeerConnection(cleanPeer);
+
+    try {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socket.emit('call-offer', {
+        from: normUser(currentUser.username),
+        fromName: currentUser.displayName,
+        to: cleanPeer,
+        kind: callKind,
+        offer
+      });
+    } catch (_) {}
+
+    clearTimeout(callNoAnswerTimer);
+    callNoAnswerTimer = setTimeout(() => {
+      if (!callOverlay.classList.contains('hidden') && callSeconds === 0) {
+        stopOutgoingCallingTone();
+        callAvatarCircle.classList.remove('call-ring-anim');
+        callStatusLabel.textContent = 'No answer';
+        activeCallControls.classList.add('hidden');
+        noAnswerBar.classList.remove('hidden');
+        socket.emit('call-no-answer', {
+          from: normUser(currentUser.username),
+          to: cleanPeer,
+          kind: callKind
+        });
+        logCallRecord(cleanPeer, callKind, 'No answer');
+      }
+    }, 30000);
+  }
+
+  async function showIncomingCallUI(payload) {
+    const fromUser = normUser(payload.from);
+    if (!fromUser || !currentUser) return;
+
+    stopAllCallTones();
+    ensureUserExists(fromUser, payload.fromName || fromUser);
+    callPeer = fromUser;
+    callKind = payload.kind === 'video' ? 'video' : 'voice';
+    incomingOfferPayload = payload;
+    isMuted = false;
+    isSpeakerOn = callKind === 'video';
+    isVideoEnabled = false;
+
+    callPeerName.textContent = getUserDisplayName(fromUser);
+    callStatusLabel.textContent = callKind === 'video' ? 'Incoming video call' : 'Incoming voice call';
+    callTimerLabel.textContent = '';
+    callAvatarCircle.classList.add('call-ring-anim');
+    setCallAvatarView(fromUser);
+    syncVideoStageUI();
+
+    noAnswerBar.classList.add('hidden');
+    activeCallControls.classList.add('hidden');
+    incomingCallBar.classList.remove('hidden');
+    callOverlay.classList.remove('hidden');
+    acquireCallWakeLock();
+    playIncomingRingTone();
+    triggerPushNotification(
+      callKind === 'video' ? 'Incoming Video Call' : 'Incoming Voice Call',
+      `${getUserDisplayName(fromUser)} (@${fromUser})`
+    );
+
+    clearTimeout(callNoAnswerTimer);
+    callNoAnswerTimer = setTimeout(() => {
+      if (!callOverlay.classList.contains('hidden') && !incomingCallBar.classList.contains('hidden')) {
+        rejectIncomingCall();
+      }
+    }, 30000);
+  }
+
+  async function attendIncomingCall() {
+    stopAllCallTones();
+    if (!incomingOfferPayload || !callPeer) return;
+    const payload = incomingOfferPayload;
+    incomingOfferPayload = null;
+    callAvatarCircle.classList.remove('call-ring-anim');
+
+    incomingCallBar.classList.add('hidden');
+    activeCallControls.classList.remove('hidden');
+    callStatusLabel.textContent = 'Connected';
+
+    await createPeerConnection(callPeer);
+
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(payload.offer));
+      await flushPendingIceCandidates();
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('call-answer', {
+        from: normUser(currentUser.username),
+        to: callPeer,
+        answer
+      });
+    } catch (_) {}
+
+    await applyAudioOutputRouting();
+    startCallTimer();
+  }
+
+  function rejectIncomingCall() {
+    stopAllCallTones();
+    const target = callPeer;
+    incomingOfferPayload = null;
+    if (target && currentUser) {
+      socket.emit('call-reject', {
+        from: normUser(currentUser.username),
+        to: target
+      });
+      logCallRecord(target, callKind, 'Declined');
+    }
+    cleanupCallMediaAndOverlay();
+  }
+
+  function endCallSession(notifyPeer = true) {
+    clearCallTimers();
+    const target = callPeer;
+    const statusText = callSeconds > 0 ? formatDuration(callSeconds) : 'Ended';
+    if (notifyPeer && target && currentUser) {
+      socket.emit('call-end', {
+        from: normUser(currentUser.username),
+        to: target
+      });
+      logCallRecord(target, callKind, statusText);
+    }
+    cleanupCallMediaAndOverlay();
+  }
+
+  function cleanupCallMediaAndOverlay() {
+    clearCallTimers();
+    releaseCallWakeLock();
+    callAvatarCircle.classList.remove('call-ring-anim');
+    if (localStream) {
+      localStream.getTracks().forEach((t) => t.stop());
+      localStream = null;
+    }
+    if (remoteStream) {
+      remoteStream.getTracks().forEach((t) => t.stop());
+      remoteStream = null;
+    }
+    if (pc) {
+      pc.close();
+      pc = null;
+    }
+    pendingIceCandidates = [];
+    remoteVideoEl.srcObject = null;
+    localVideoEl.srcObject = null;
+    callPeer = null;
+    incomingOfferPayload = null;
+    callSeconds = 0;
+    isSpeakerOn = false;
+    isMuted = false;
+    isVideoEnabled = false;
+    callOverlay.classList.add('hidden');
+    incomingCallBar.classList.add('hidden');
+    noAnswerBar.classList.add('hidden');
+    activeCallControls.classList.add('hidden');
+  }
+  /* ---------------- [PART 4 | v2 - END]: WEBRTC CALL & MEDIA ENGINE ---------------- */
+
+  /* ---------------- [PART 5 | v2 - START]: UI RENDERING, EVENTS & SOCKET HANDLERS ---------------- */
   function formatPresenceSingleLine(peer) {
     const clean = normUser(peer);
     if (!clean) return 'Offline';
@@ -2487,350 +2935,6 @@
     updateBadges();
   }
 
-  function setupMovableSelfView() {
-    let dragging = false;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    localVideoEl.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      dragging = true;
-      const rect = localVideoEl.getBoundingClientRect();
-      const stageRect = document.getElementById('call-stage').getBoundingClientRect();
-      localVideoEl.style.right = 'auto';
-      localVideoEl.style.bottom = 'auto';
-      localVideoEl.style.left = `${rect.left - stageRect.left}px`;
-      localVideoEl.style.top = `${rect.top - stageRect.top}px`;
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const stageRect = document.getElementById('call-stage').getBoundingClientRect();
-      const elW = localVideoEl.offsetWidth || 112;
-      const elH = localVideoEl.offsetHeight || 148;
-      let nextLeft = e.clientX - stageRect.left - offsetX;
-      let nextTop = e.clientY - stageRect.top - offsetY;
-      nextLeft = Math.max(8, Math.min(nextLeft, stageRect.width - elW - 8));
-      nextTop = Math.max(8, Math.min(nextTop, stageRect.height - elH - 8));
-      localVideoEl.style.left = `${nextLeft}px`;
-      localVideoEl.style.top = `${nextTop}px`;
-    });
-
-    window.addEventListener('pointerup', () => {
-      dragging = false;
-    });
-  }
-
-  setupMovableSelfView();
-
-  function setCallAvatarView(peer) {
-    const u = getUserObj(peer);
-    const letter = (u.displayName || peer || 'U').slice(0, 1).toUpperCase();
-    if (u.avatarUrl) {
-      callAvatarCircle.innerHTML = `<img src="${u.avatarUrl}" alt="${escapeHtml(letter)}" />`;
-    } else {
-      callAvatarCircle.textContent = letter;
-    }
-  }
-
-  function syncVideoStageUI() {
-    const hasRemoteVideo = Boolean(
-      remoteStream && remoteStream.getVideoTracks().some((t) => t.enabled && !t.muted)
-    );
-    const showVideo = callKind === 'video' && (isVideoEnabled || hasRemoteVideo);
-    remoteVideoFrame.classList.toggle('hidden', !showVideo);
-    localVideoEl.classList.toggle('hidden', !(callKind === 'video' && isVideoEnabled));
-    callAvatarWrap.classList.toggle('hidden', showVideo);
-    toggleVideoBtn.classList.toggle('active-toggle', isVideoEnabled);
-    toggleMuteBtn.classList.toggle('active-toggle', isMuted);
-    toggleSpeakerBtn.classList.toggle('active-toggle', isSpeakerOn);
-  }
-
-  async function flushPendingIceCandidates() {
-    if (!pc || !pc.remoteDescription) return;
-    while (pendingIceCandidates.length > 0) {
-      const cand = pendingIceCandidates.shift();
-      try {
-        await pc.addIceCandidate(new RTCIceCandidate(cand));
-      } catch (_) {}
-    }
-  }
-
-  async function createPeerConnection(targetPeer) {
-    if (pc) {
-      pc.close();
-      pc = null;
-    }
-    remoteStream = new MediaStream();
-    remoteVideoEl.srcObject = remoteStream;
-    remoteVideoEl.muted = false;
-    pendingIceCandidates = [];
-
-    pc = new RTCPeerConnection(RTC_CONFIG);
-
-    pc.onicecandidate = (ev) => {
-      if (ev.candidate && targetPeer) {
-        socket.emit('call-ice-candidate', {
-          from: normUser(currentUser.username),
-          to: normUser(targetPeer),
-          candidate: ev.candidate
-        });
-      }
-    };
-
-    pc.ontrack = (ev) => {
-      if (ev.track) {
-        remoteStream.addTrack(ev.track);
-      } else if (ev.streams && ev.streams[0]) {
-        ev.streams[0].getTracks().forEach((tr) => remoteStream.addTrack(tr));
-      }
-      remoteVideoEl.srcObject = remoteStream;
-      remoteVideoEl.muted = false;
-      remoteVideoEl.play().catch(() => {});
-      syncVideoStageUI();
-    };
-
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: callKind === 'video'
-      });
-      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
-      if (callKind === 'video') {
-        localVideoEl.srcObject = localStream;
-        localVideoEl.play().catch(() => {});
-        isVideoEnabled = localStream.getVideoTracks().length > 0;
-      } else {
-        isVideoEnabled = false;
-      }
-    } catch (_) {
-      localStream = null;
-      isVideoEnabled = false;
-    }
-
-    syncVideoStageUI();
-  }
-
-  function startCallTimer() {
-    clearInterval(callDurationInterval);
-    callSeconds = 0;
-    callTimerLabel.textContent = '00:00';
-    callDurationInterval = setInterval(() => {
-      callSeconds += 1;
-      callTimerLabel.textContent = formatDuration(callSeconds);
-    }, 1000);
-  }
-
-  function clearCallTimers() {
-    clearTimeout(callNoAnswerTimer);
-    callNoAnswerTimer = null;
-    clearInterval(callDurationInterval);
-    callDurationInterval = null;
-    stopIncomingRingTone();
-  }
-
-  function logCallRecord(peer, kind, status) {
-    const cleanPeer = normUser(peer);
-    if (!cleanPeer) return;
-    state.calls.push({ peer: cleanPeer, kind, status, at: Date.now() });
-    if (getRelationWith(cleanPeer) === 'accepted') {
-      const msgs = getMessages(cleanPeer);
-      const now = Date.now();
-      msgs.push({
-        id: 'call_' + now + '_' + Math.random().toString(36).slice(2, 6),
-        sender: normUser(currentUser.username),
-        to: cleanPeer,
-        type: 'call',
-        text: '',
-        callSummary: { kind, status },
-        starred: false,
-        sentAt: now,
-        receivedAt: now,
-        readAt: null,
-        reactions: []
-      });
-    }
-    syncStateToServer();
-    renderCallsTab();
-    renderChatsTab();
-    updateBadges();
-    if (activePeer === cleanPeer) renderMessages(false);
-  }
-
-  async function startOutgoingCall(peer, kind) {
-    const cleanPeer = normUser(peer);
-    if (!cleanPeer || !currentUser) return;
-
-    callPeer = cleanPeer;
-    callKind = kind === 'video' ? 'video' : 'voice';
-    isMuted = false;
-    isSpeakerOn = true;
-    incomingOfferPayload = null;
-
-    callPeerName.textContent = getUserDisplayName(cleanPeer);
-    callStatusLabel.textContent = callKind === 'video' ? 'Video calling...' : 'Calling...';
-    callTimerLabel.textContent = '00:00';
-    callAvatarCircle.classList.add('call-ring-anim');
-    setCallAvatarView(cleanPeer);
-
-    incomingCallBar.classList.add('hidden');
-    noAnswerBar.classList.add('hidden');
-    activeCallControls.classList.remove('hidden');
-    callOverlay.classList.remove('hidden');
-
-    await createPeerConnection(cleanPeer);
-
-    try {
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      socket.emit('call-offer', {
-        from: normUser(currentUser.username),
-        fromName: currentUser.displayName,
-        to: cleanPeer,
-        kind: callKind,
-        offer
-      });
-    } catch (_) {}
-
-    clearTimeout(callNoAnswerTimer);
-    callNoAnswerTimer = setTimeout(() => {
-      if (!callOverlay.classList.contains('hidden') && callSeconds === 0) {
-        callAvatarCircle.classList.remove('call-ring-anim');
-        callStatusLabel.textContent = 'No answer';
-        activeCallControls.classList.add('hidden');
-        noAnswerBar.classList.remove('hidden');
-        socket.emit('call-no-answer', {
-          from: normUser(currentUser.username),
-          to: cleanPeer,
-          kind: callKind
-        });
-        logCallRecord(cleanPeer, callKind, 'No answer');
-      }
-    }, 30000);
-  }
-
-  async function showIncomingCallUI(payload) {
-    const fromUser = normUser(payload.from);
-    if (!fromUser || !currentUser) return;
-
-    ensureUserExists(fromUser, payload.fromName || fromUser);
-    callPeer = fromUser;
-    callKind = payload.kind === 'video' ? 'video' : 'voice';
-    incomingOfferPayload = payload;
-    isMuted = false;
-    isSpeakerOn = true;
-    isVideoEnabled = false;
-
-    callPeerName.textContent = getUserDisplayName(fromUser);
-    callStatusLabel.textContent = callKind === 'video' ? 'Incoming video call' : 'Incoming voice call';
-    callTimerLabel.textContent = '';
-    callAvatarCircle.classList.add('call-ring-anim');
-    setCallAvatarView(fromUser);
-    syncVideoStageUI();
-
-    noAnswerBar.classList.add('hidden');
-    activeCallControls.classList.add('hidden');
-    incomingCallBar.classList.remove('hidden');
-    callOverlay.classList.remove('hidden');
-    playIncomingRingTone();
-    triggerPushNotification(
-      callKind === 'video' ? 'Incoming Video Call' : 'Incoming Voice Call',
-      `${getUserDisplayName(fromUser)} (@${fromUser})`
-    );
-
-    clearTimeout(callNoAnswerTimer);
-    callNoAnswerTimer = setTimeout(() => {
-      if (!callOverlay.classList.contains('hidden') && !incomingCallBar.classList.contains('hidden')) {
-        rejectIncomingCall();
-      }
-    }, 30000);
-  }
-
-  async function attendIncomingCall() {
-    stopIncomingRingTone();
-    if (!incomingOfferPayload || !callPeer) return;
-    const payload = incomingOfferPayload;
-    incomingOfferPayload = null;
-    callAvatarCircle.classList.remove('call-ring-anim');
-
-    incomingCallBar.classList.add('hidden');
-    activeCallControls.classList.remove('hidden');
-    callStatusLabel.textContent = 'Connected';
-
-    await createPeerConnection(callPeer);
-
-    try {
-      await pc.setRemoteDescription(new RTCSessionDescription(payload.offer));
-      await flushPendingIceCandidates();
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      socket.emit('call-answer', {
-        from: normUser(currentUser.username),
-        to: callPeer,
-        answer
-      });
-    } catch (_) {}
-
-    startCallTimer();
-  }
-
-  function rejectIncomingCall() {
-    stopIncomingRingTone();
-    const target = callPeer;
-    incomingOfferPayload = null;
-    if (target && currentUser) {
-      socket.emit('call-reject', {
-        from: normUser(currentUser.username),
-        to: target
-      });
-      logCallRecord(target, callKind, 'Declined');
-    }
-    cleanupCallMediaAndOverlay();
-  }
-
-  function endCallSession(notifyPeer = true) {
-    clearCallTimers();
-    const target = callPeer;
-    const statusText = callSeconds > 0 ? formatDuration(callSeconds) : 'Ended';
-    if (notifyPeer && target && currentUser) {
-      socket.emit('call-end', {
-        from: normUser(currentUser.username),
-        to: target
-      });
-      logCallRecord(target, callKind, statusText);
-    }
-    cleanupCallMediaAndOverlay();
-  }
-
-  function cleanupCallMediaAndOverlay() {
-    clearCallTimers();
-    callAvatarCircle.classList.remove('call-ring-anim');
-    if (localStream) {
-      localStream.getTracks().forEach((t) => t.stop());
-      localStream = null;
-    }
-    if (remoteStream) {
-      remoteStream.getTracks().forEach((t) => t.stop());
-      remoteStream = null;
-    }
-    if (pc) {
-      pc.close();
-      pc = null;
-    }
-    pendingIceCandidates = [];
-    remoteVideoEl.srcObject = null;
-    localVideoEl.srcObject = null;
-    callPeer = null;
-    incomingOfferPayload = null;
-    callSeconds = 0;
-    callOverlay.classList.add('hidden');
-    incomingCallBar.classList.add('hidden');
-    noAnswerBar.classList.add('hidden');
-    activeCallControls.classList.add('hidden');
-  }
-
   function renderEmojiGrid() {
     const baseList = EMOJI_CATEGORIES[activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
     const filter = (emojiSearchInput.value || '').trim().toLowerCase();
@@ -3255,10 +3359,9 @@
     syncVideoStageUI();
   });
 
-  toggleSpeakerBtn.addEventListener('click', () => {
+  toggleSpeakerBtn.addEventListener('click', async () => {
     isSpeakerOn = !isSpeakerOn;
-    remoteVideoEl.muted = false;
-    remoteVideoEl.play().catch(() => {});
+    await applyAudioOutputRouting();
     syncVideoStageUI();
   });
 
@@ -3266,9 +3369,13 @@
     isVideoEnabled = !isVideoEnabled;
     if (isVideoEnabled) {
       callKind = 'video';
+      isSpeakerOn = true;
       if (!localStream) {
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+            video: { width: { ideal: 640, max: 640 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 20, max: 24 }, facingMode: 'user' }
+          });
           localVideoEl.srcObject = localStream;
           localVideoEl.play().catch(() => {});
           if (pc) {
@@ -3281,7 +3388,9 @@
         let vTracks = localStream.getVideoTracks();
         if (vTracks.length === 0) {
           try {
-            const vStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            const vStream = await navigator.mediaDevices.getUserMedia({
+              video: { width: { ideal: 640, max: 640 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 20, max: 24 }, facingMode: 'user' }
+            });
             vTracks = vStream.getVideoTracks();
             vTracks.forEach((vt) => {
               localStream.addTrack(vt);
@@ -3316,6 +3425,7 @@
         tr.enabled = false;
       });
     }
+    await applyAudioOutputRouting();
     syncVideoStageUI();
   });
 
@@ -3787,6 +3897,7 @@
       if (payload.kind === 'video') {
         callKind = 'video';
         isVideoEnabled = true;
+        isSpeakerOn = true;
       }
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(payload.offer));
@@ -3799,6 +3910,7 @@
           answer: ans
         });
       } catch (_) {}
+      await applyAudioOutputRouting();
       syncVideoStageUI();
       return;
     }
@@ -3807,6 +3919,7 @@
 
   socket.on('call-answer', async ({ answer }) => {
     if (!pc || !answer) return;
+    stopOutgoingCallingTone();
     clearTimeout(callNoAnswerTimer);
     callNoAnswerTimer = null;
     callAvatarCircle.classList.remove('call-ring-anim');
@@ -3816,6 +3929,7 @@
       callStatusLabel.textContent = 'Connected';
       if (!callDurationInterval) startCallTimer();
     } catch (_) {}
+    await applyAudioOutputRouting();
     syncVideoStageUI();
   });
 
@@ -3832,6 +3946,7 @@
 
   socket.on('call-reject', ({ from }) => {
     if (callPeer && normUser(from) === callPeer) {
+      stopAllCallTones();
       logCallRecord(callPeer, callKind, 'Declined');
       cleanupCallMediaAndOverlay();
     }
@@ -3839,6 +3954,7 @@
 
   socket.on('call-end', ({ from }) => {
     if (callPeer && normUser(from) === callPeer) {
+      stopAllCallTones();
       const statusText = callSeconds > 0 ? formatDuration(callSeconds) : 'Ended';
       logCallRecord(callPeer, callKind, statusText);
       cleanupCallMediaAndOverlay();
@@ -3847,6 +3963,9 @@
 
   socket.on('call-no-answer', ({ from, kind }) => {
     const caller = normUser(from);
+    if (caller === callPeer) {
+      stopAllCallTones();
+    }
     if (caller) {
       logCallRecord(caller, kind || 'voice', 'No answer');
     }
@@ -3870,4 +3989,9 @@
       hideReactionPopover();
     }
   });
+  /* ---------------- [PART 5 | v2 - END]: UI RENDERING, EVENTS & SOCKET HANDLERS ---------------- */
 })();
+
+/* =====================================================================
+ * END OF FILE: public/app.js | EDIT VERSION: v2
+ * ===================================================================== */
