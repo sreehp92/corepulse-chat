@@ -1,3 +1,8 @@
+/* =====================================================================
+ * FILE: server.js | EDIT VERSION: v2 (Persistent Sync & No Auto-Logout)
+ * ===================================================================== */
+
+/* ---------------- [PART 1 | v2 - START]: SERVER & STORE SETUP ---------------- */
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -53,7 +58,9 @@ function schedulePersistStore() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
-      fs.writeFile(STORE_FILE, JSON.stringify(store), () => {});
+      const tmpFile = STORE_FILE + '.tmp';
+      fs.writeFileSync(tmpFile, JSON.stringify(store), 'utf8');
+      fs.renameSync(tmpFile, STORE_FILE);
     } catch (_) {}
   }, 150);
 }
@@ -61,7 +68,9 @@ function schedulePersistStore() {
 function normUser(u) {
   return String(u || '').trim().toLowerCase().replace(/^@+/, '');
 }
+/* ---------------- [PART 1 | v2 - END]: SERVER & STORE SETUP ---------------- */
 
+/* ---------------- [PART 2 | v2 - START]: COOKIES & SESSION ROUTES ---------------- */
 function parseCookies(req) {
   const header = req.headers.cookie || '';
   const out = {};
@@ -89,7 +98,6 @@ function clearSessionCookie(res) {
 
 app.use(express.json({ limit: '5mb' }));
 
-// Restore session on page refresh without using localStorage
 app.get('/api/session', (req, res) => {
   const cookies = parseCookies(req);
   const sid = cookies.cp_sid;
@@ -162,7 +170,9 @@ app.post('/api/session/logout', (req, res) => {
   clearSessionCookie(res);
   return res.json({ ok: true });
 });
+/* ---------------- [PART 2 | v2 - END]: COOKIES & SESSION ROUTES ---------------- */
 
+/* ---------------- [PART 3 | v2 - START]: STATIC, PWA & HEALTH ---------------- */
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1h',
   etag: true
@@ -202,10 +212,92 @@ self.addEventListener('fetch', (event) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', app: 'corepulse-chat' });
 });
+/* ---------------- [PART 3 | v2 - END]: STATIC, PWA & HEALTH ---------------- */
 
+/* ---------------- [PART 4 | v2 - START]: PRESENCE & SERVER STATE HELPERS ---------------- */
 const onlineUsers = new Map();
-const activeSessionByUser = new Map();
 const lastSeenMap = new Map();
+
+function ensureUserStateObj(cleanUsername) {
+  const clean = normUser(cleanUsername);
+  if (!store.users[clean]) {
+    store.users[clean] = {
+      username: clean,
+      displayName: clean,
+      avatarUrl: '',
+      showOnline: true,
+      state: null
+    };
+  }
+  if (!store.users[clean].state || typeof store.users[clean].state !== 'object') {
+    store.users[clean].state = {
+      users: [],
+      requests: [],
+      messagesByPeer: {},
+      calls: []
+    };
+  }
+  const st = store.users[clean].state;
+  if (!Array.isArray(st.users)) st.users = [];
+  if (!Array.isArray(st.requests)) st.requests = [];
+  if (!st.messagesByPeer || typeof st.messagesByPeer !== 'object') st.messagesByPeer = {};
+  if (!Array.isArray(st.calls)) st.calls = [];
+  return st;
+}
+
+function appendMessageToUserState(ownerUser, peerKey, msgObj) {
+  const owner = normUser(ownerUser);
+  const peer = normUser(peerKey);
+  if (!owner || !peer || !msgObj || !msgObj.id) return;
+  const st = ensureUserStateObj(owner);
+  if (!Array.isArray(st.messagesByPeer[peer])) {
+    st.messagesByPeer[peer] = [];
+  }
+  const list = st.messagesByPeer[peer];
+  const idx = list.findIndex((m) => m.id === msgObj.id);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...msgObj, uploading: false };
+  } else {
+    list.push({ ...msgObj, uploading: false });
+  }
+}
+
+function mergeIncomingUserState(cleanUsername, incomingState) {
+  const st = ensureUserStateObj(cleanUsername);
+  if (!incomingState || typeof incomingState !== 'object') return st;
+
+  const mergedPeerMessages = { ...st.messagesByPeer };
+  if (incomingState.messagesByPeer && typeof incomingState.messagesByPeer === 'object') {
+    Object.keys(incomingState.messagesByPeer).forEach((peerKey) => {
+      const cleanPeer = normUser(peerKey);
+      const incList = Array.isArray(incomingState.messagesByPeer[peerKey])
+        ? incomingState.messagesByPeer[peerKey]
+        : [];
+      const prevList = Array.isArray(mergedPeerMessages[cleanPeer])
+        ? mergedPeerMessages[cleanPeer]
+        : [];
+      const mapById = new Map();
+      prevList.forEach((m) => {
+        if (m && m.id) mapById.set(m.id, m);
+      });
+      incList.forEach((m) => {
+        if (m && m.id) {
+          const old = mapById.get(m.id);
+          mapById.set(m.id, old ? { ...old, ...m } : m);
+        }
+      });
+      mergedPeerMessages[cleanPeer] = Array.from(mapById.values()).sort(
+        (a, b) => (a.sentAt || 0) - (b.sentAt || 0)
+      );
+    });
+  }
+
+  return {
+    ...st,
+    ...incomingState,
+    messagesByPeer: mergedPeerMessages
+  };
+}
 
 function getAllKnownUsers() {
   const map = new Map();
@@ -248,24 +340,6 @@ function broadcastPresence(username, online, lastSeen = null) {
 function addUserSocket(username, socketId, profileData = {}) {
   const clean = normUser(username);
   if (!clean) return null;
-
-  const incomingSessionId = profileData.sessionId || '';
-  const prevSessionId = activeSessionByUser.get(clean);
-
-  // Auto-logout previous active session when same username logs in elsewhere
-  if (incomingSessionId && prevSessionId && prevSessionId !== incomingSessionId) {
-    const prevSet = onlineUsers.get(clean);
-    if (prevSet) {
-      for (const sid of prevSet) {
-        if (sid !== socketId) {
-          io.to(sid).emit('session-superseded');
-        }
-      }
-    }
-  }
-  if (incomingSessionId) {
-    activeSessionByUser.set(clean, incomingSessionId);
-  }
 
   const existing = store.users[clean] || {
     username: clean,
@@ -347,7 +421,9 @@ function flushOfflineQueueToUser(cleanUsername) {
   }
   schedulePersistStore();
 }
+/* ---------------- [PART 4 | v2 - END]: PRESENCE & SERVER STATE HELPERS ---------------- */
 
+/* ---------------- [PART 5 | v2 - START]: SOCKET.IO EVENTS & LISTEN ---------------- */
 io.on('connection', (socket) => {
   socket.on('register-user', (data = {}, ack) => {
     const clean = addUserSocket(data.username, socket.id, data);
@@ -385,12 +461,13 @@ io.on('connection', (socket) => {
       username: clean,
       displayName: data.displayName || clean,
       avatarUrl: '',
-      showOnline: true
+      showOnline: true,
+      state: null
     };
     store.users[clean] = {
       ...existing,
       displayName: (data.displayName || existing.displayName || clean).trim(),
-      state: data.state
+      state: mergeIncomingUserState(clean, data.state)
     };
     schedulePersistStore();
   });
@@ -464,7 +541,12 @@ io.on('connection', (socket) => {
 
   socket.on('chat-request', (reqPayload = {}) => {
     const target = normUser(reqPayload.to);
+    const sender = normUser(reqPayload.from || socket.data.username);
     if (!target) return;
+    if (sender) ensureUserStateObj(sender).requests.push(reqPayload);
+    ensureUserStateObj(target).requests.push(reqPayload);
+    schedulePersistStore();
+
     const delivered = emitToUser(target, 'chat-request', reqPayload);
     if (!delivered) {
       if (!Array.isArray(store.offlineQueue[target])) store.offlineQueue[target] = [];
@@ -476,18 +558,27 @@ io.on('connection', (socket) => {
   socket.on('accept-request', (acceptPayload = {}) => {
     if (acceptPayload.from) emitToUser(acceptPayload.from, 'accept-request', acceptPayload);
     if (acceptPayload.to) emitToUser(acceptPayload.to, 'accept-request', acceptPayload);
+    schedulePersistStore();
   });
 
   socket.on('send-message', (msgPayload = {}) => {
     const target = normUser(msgPayload.to);
+    const sender = normUser(msgPayload.sender || msgPayload.from || socket.data.username);
     if (!target) return;
+
+    if (sender) appendMessageToUserState(sender, target, msgPayload);
+    appendMessageToUserState(target, sender || target, msgPayload);
+    schedulePersistStore();
+
     const deliveredToOnlineSocket = emitToUser(target, 'send-message', msgPayload);
     if (deliveredToOnlineSocket) {
       if (msgPayload.id && msgPayload.sender) {
+        const recvAt = Date.now();
+        if (sender) appendMessageToUserState(sender, target, { id: msgPayload.id, receivedAt: recvAt, uploading: false });
         emitToUser(msgPayload.sender, 'message-delivered', {
           msgId: msgPayload.id,
           from: target,
-          receivedAt: Date.now()
+          receivedAt: recvAt
         });
       }
     } else {
@@ -560,3 +651,8 @@ io.on('connection', (socket) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`CorePulse Chat server running on port ${PORT}`);
 });
+/* ---------------- [PART 5 | v2 - END]: SOCKET.IO EVENTS & LISTEN ---------------- */
+
+/* =====================================================================
+ * END OF FILE: server.js | EDIT VERSION: v2
+ * ===================================================================== */
