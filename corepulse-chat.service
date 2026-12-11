@@ -1,0 +1,16 @@
+[Unit]
+Description=CorePulse Chat Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/mnt/storage4tb/corepulse_chat
+ExecStart=/usr/bin/node /mnt/storage4tb/corepulse_chat/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=PORT=8080
+
+[Install]
+WantedBy=multi-user.target
