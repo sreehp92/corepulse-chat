@@ -148,13 +148,15 @@
   let wakeLockSentinel = null;
   /* ---------------- [APP v6 - END]: STATE & HELPERS ---------------- */
 
-  /* ---------------- [APP v6 - START]: WEBRTC (STUN + OPTIONAL TURN) ---------------- */
+/* ---------------- [APP v6 - START]: WEBRTC (STUN + OPTIONAL TURN) ---------------- */
   let rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
       { urls: 'stun:stun.services.mozilla.com:3478' }
-    ]
+    ],
+    iceCandidatePoolSize: 10
   };
 
   async function loadIceServers() {
@@ -163,7 +165,10 @@
       if (res.ok) {
         const data = await res.json();
         if (data && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
-          rtcConfig = { iceServers: data.iceServers };
+          rtcConfig = {
+            iceServers: data.iceServers,
+            iceCandidatePoolSize: 10
+          };
         }
       }
     } catch (_) {
@@ -355,9 +360,15 @@
   const closeForwardModalBtn = document.getElementById('close-forward-modal-btn');
   /* ---------------- [APP v6 - END]: DOM REFERENCES ---------------- */
 
-  /* ---------------- [APP v6 - START]: KEYBOARD & VIEWPORT FRAME FIX ---------------- */
-  function scrollMessagesToBottom() {
+/* ---------------- [APP v6 - START]: KEYBOARD & VIEWPORT FRAME FIX ---------------- */
+  function isNearBottom(el, threshold = 90) {
+    if (!el) return true;
+    return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+  }
+
+  function scrollMessagesToBottom(force = false) {
     if (!messagesListEl) return;
+    if (!force && !isNearBottom(messagesListEl)) return;
     requestAnimationFrame(() => {
       messagesListEl.scrollTop = messagesListEl.scrollHeight;
     });
@@ -369,7 +380,7 @@
     if (conversationDrawer.classList.contains('open')) {
       conversationDrawer.style.height = `${vv.height}px`;
       conversationDrawer.style.top = `${vv.offsetTop}px`;
-      scrollMessagesToBottom();
+      scrollMessagesToBottom(false);
     } else {
       conversationDrawer.style.height = '';
       conversationDrawer.style.top = '';
@@ -385,7 +396,7 @@
     messageInput.addEventListener('focus', () => {
       setTimeout(() => {
         handleViewportResize();
-        scrollMessagesToBottom();
+        scrollMessagesToBottom(false);
       }, 150);
     });
     messageInput.addEventListener('blur', () => {
@@ -2106,7 +2117,7 @@
   }
   /* ---------------- [APP v6 - END]: LIST SELECTION, SETTINGS & PEER INFO ---------------- */
 
-  /* ---------------- [APP v6 - START]: MESSAGES, ACTIONS & RENDERING ---------------- */
+ /* ---------------- [APP v6 - START]: MESSAGES, ACTIONS & RENDERING ---------------- */
   function createMessageObject(peerUsername, payload) {
     const me = normUser(currentUser.username);
     const peer = normUser(peerUsername);
@@ -2142,11 +2153,13 @@
     renderChatsTab();
     updateBadges();
 
-    socket.emit('send-message', {
-      ...msg,
-      from: me,
-      to: peer
-    });
+    if (!msg.uploading) {
+      socket.emit('send-message', {
+        ...msg,
+        from: me,
+        to: peer
+      });
+    }
 
     syncStateToServer();
     return msg;
@@ -2536,19 +2549,6 @@
     return heights
       .map((h, i) => `<span class="voice-bar" data-wbar="${escapeHtml(msgId)}_${i}" style="height:${Math.max(25, Math.round(h * 0.18))}px;"></span>`)
       .join('');
-  }
-
-  function isNearBottom(el, threshold = 90) {
-    if (!el) return true;
-    return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
-  }
-
-  function scrollMessagesToBottom(force = false) {
-    if (!messagesListEl) return;
-    if (!force && !isNearBottom(messagesListEl)) return;
-    requestAnimationFrame(() => {
-      messagesListEl.scrollTop = messagesListEl.scrollHeight;
-    });
   }
 
   function renderMessages(shouldScrollBottom = false) {
@@ -3627,7 +3627,7 @@
   });
   /* ---------------- [APP v6 - END]: AUDIO RECORDING, LOCATION & LOGIN ---------------- */
 
-  /* ---------------- [APP v6 - START]: EVENT LISTENERS & SOCKETS ---------------- */
+ /* ---------------- [APP v6 - START]: EVENT LISTENERS & SOCKETS ---------------- */
   globalBackBtn.addEventListener('click', handleStepBack);
   topReqAlertBtn.addEventListener('click', () => switchTab('update', true));
   clearListSelectionBtn.addEventListener('click', clearListSelection);
@@ -3892,7 +3892,6 @@
     videoInput.click();
   });
 
-  // ---------------- [VIDEO UPLOAD & SOCKETS v8 - START] ----------------
   videoInput.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file || !activePeer || !currentUser) return;
@@ -4189,22 +4188,6 @@
     if (isViewingNow) {
       socket.emit('message-read', { by: me, peer: senderClean, readAt: receivedAt });
       renderMessages(false);
-    } else if (!(state.mutedPeers && state.mutedPeers[senderClean])) {
-      triggerPushNotification(
-        getUserDisplayName(senderClean),
-        msg.type === 'text' ? msg.text : `Sent a ${msg.type}`
-      );
-    }
-    renderChatsTab();
-    updateBadges();
-  });
-// ---------------- [VIDEO UPLOAD & SOCKETS v8 - END] ----------------
-
-    syncStateToServer();
-    socket.emit('message-delivered', { msgId: msg.id, from: senderClean, receivedAt });
-    if (isViewingNow) {
-      socket.emit('message-read', { by: me, peer: senderClean, readAt: receivedAt });
-      renderMessages(true);
     } else if (!(state.mutedPeers && state.mutedPeers[senderClean])) {
       triggerPushNotification(
         getUserDisplayName(senderClean),
