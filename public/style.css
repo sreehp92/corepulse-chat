@@ -1,19 +1,29 @@
-/* ---------------- [STYLE v3 - START]: BASE & THEME ---------------- */
-- {
+/* =====================================================================
+ * FILE: public/style.css | EDIT VERSION: v6 (Full Frame & Mobile Alignment)
+ * ===================================================================== */
+
+/* ---------------- [STYLE v6 - START]: BASE, RESET & THEME ---------------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Plus Jakarta Sans", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 html,
 body {
-  height: 100%;
+  height: 100dvh;
   width: 100%;
+  max-width: 100vw;
   background-color: #000000;
   color: #ffffff;
+  font-size: 15px;
+  line-height: 1.4;
   overflow: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
 }
 
@@ -43,6 +53,7 @@ body.theme-light .tab-content-wrap {
   border-color: #e5e5e5;
 }
 
+body.theme-light .auth-card,
 body.theme-light .list-item,
 body.theme-light .info-card,
 body.theme-light .profile-row,
@@ -119,9 +130,10 @@ svg {
 
 .screen {
   display: none;
-  height: 100%;
+  height: 100dvh;
   width: 100%;
   position: relative;
+  overflow: hidden;
 }
 
 .screen.active {
@@ -129,72 +141,97 @@ svg {
   flex-direction: column;
   animation: fadeSlideUp 0.18s ease-out;
 }
-/* ---------------- [STYLE v3 - END]: BASE & THEME ---------------- */
+/* ---------------- [STYLE v6 - END]: BASE, RESET & THEME ---------------- */
 
-/* ---------------- [STYLE v3 - START]: LOGIN & TOPBAR / SELECTION ---------------- */
+/* ---------------- [STYLE v6 - START]: LOGIN & TOPBAR / SELECTION ---------------- */
 #login-screen.active {
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background-color: #000000;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 0%, #161616 0%, #000000 70%);
 }
 
 .auth-card {
   width: 100%;
-  max-width: 380px;
-  background-color: #0a0a0a;
+  max-width: 390px;
+  background-color: #0b0b0b;
   border: 1px solid #262626;
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
   animation: fadeSlideUp 0.2s ease-out;
+}
+
+.auth-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #181818;
+  border: 1px solid #303030;
+  color: #e5e5e5;
+  margin-bottom: 4px;
 }
 
 .brand-title {
   font-size: 26px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   color: #ffffff;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .brand-sub {
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: #a3a3a3;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 
 .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 14px;
 }
 
 .field label {
-  display: block;
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: #e5e5e5;
-  margin-bottom: 6px;
 }
 
 .field input,
 .field select {
   width: 100%;
-  padding: 11px 13px;
-  border-radius: 10px;
-  border: 1px solid #333333;
-  background-color: #0a0a0a;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #303030;
+  background-color: #050505;
   color: #ffffff;
   font-size: 15px;
   outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .field input:focus,
 .field select:focus {
   border-color: #ffffff;
+  background-color: #0e0e0e;
 }
 
 .btn-primary {
   width: 100%;
-  padding: 13px 16px;
+  height: 48px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: #ffffff;
   color: #000000;
   font-size: 15px;
@@ -209,13 +246,13 @@ svg {
 
 .btn-danger-red {
   width: 100%;
-  margin-top: 6px;
-  padding: 12px 16px;
+  height: 46px;
+  margin-top: 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: #dc2626;
   color: #ffffff;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, background-color 0.15s ease;
@@ -226,8 +263,10 @@ svg {
 }
 
 .topbar {
-  height: 56px;
-  padding: 0 12px;
+  height: calc(56px + env(safe-area-inset-top));
+  min-height: 56px;
+  width: 100%;
+  padding: env(safe-area-inset-top) 12px 0;
   border-bottom: 1px solid #262626;
   background-color: #000000;
   display: flex;
@@ -235,7 +274,8 @@ svg {
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  z-index: 42;
+  position: relative;
+  z-index: 45;
 }
 
 .selection-bar {
@@ -263,8 +303,9 @@ svg {
 .top-title {
   font-size: 18px;
   font-weight: 800;
-  color: #ffffff;
   line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .top-sub-inline {
@@ -307,7 +348,7 @@ svg {
   border-radius: 10px;
   border: none;
   background: transparent;
-  color: #ffffff;
+  color: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -361,14 +402,14 @@ svg {
 
 .dropdown-menu {
   position: absolute;
-  top: 54px;
+  top: calc(56px + env(safe-area-inset-top));
   right: 12px;
   width: 215px;
   background-color: #0f0f0f;
   border: 1px solid #333333;
   border-radius: 14px;
   padding: 6px;
-  z-index: 45;
+  z-index: 50;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
   animation: fadeSlideUp 0.14s ease-out;
 }
@@ -392,9 +433,9 @@ svg {
 .dropdown-item:hover {
   background-color: #1f1f1f;
 }
-/* ---------------- [STYLE v3 - END]: LOGIN & TOPBAR / SELECTION ---------------- */
+/* ---------------- [STYLE v6 - END]: LOGIN & TOPBAR / SELECTION ---------------- */
 
-/* ---------------- [STYLE v3 - START]: LISTS, TABS & NAV ---------------- */
+/* ---------------- [STYLE v6 - START]: LISTS, TABS & NAV ---------------- */
 .search-panel {
   padding: 10px 14px;
   border-bottom: 1px solid #262626;
@@ -492,14 +533,15 @@ svg {
 
 .tab-content-wrap {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  background-color: #000000;
+  -webkit-overflow-scrolling: touch;
   position: relative;
 }
 
 .tab-pane {
   display: none;
-  padding: 12px 14px;
+  padding: 12px 14px 20px;
 }
 
 .tab-pane.active {
@@ -602,7 +644,6 @@ svg {
 .item-title {
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -663,7 +704,7 @@ svg {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .btn-outline-action {
@@ -679,7 +720,8 @@ svg {
 
 .bottom-nav {
   width: 100%;
-  height: 60px;
+  height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid #262626;
   background-color: #000000;
   display: grid;
@@ -738,12 +780,14 @@ svg {
   align-items: center;
   justify-content: center;
 }
-/* ---------------- [STYLE v3 - END]: LISTS, TABS & NAV ---------------- */
+/* ---------------- [STYLE v6 - END]: LISTS, TABS & NAV ---------------- */
 
-/* ---------------- [STYLE v3 - START]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
+/* ---------------- [STYLE v6 - START]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 .conversation-drawer {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   background-color: #000000;
   display: none;
   flex-direction: column;
@@ -756,14 +800,17 @@ svg {
 }
 
 .chat-header {
-  height: 56px;
-  padding: 0 8px;
+  height: calc(56px + env(safe-area-inset-top));
+  min-height: 56px;
+  width: 100%;
+  padding: env(safe-area-inset-top) 8px 0;
   border-bottom: 1px solid #262626;
   background-color: #000000;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  z-index: 40;
 }
 
 .chat-peer-meta {
@@ -771,6 +818,7 @@ svg {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   cursor: pointer;
 }
 
@@ -778,6 +826,7 @@ svg {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -785,7 +834,9 @@ svg {
 
 .peer-single-line-top strong {
   font-size: 15px;
-  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .peer-presence-single {
@@ -832,7 +883,6 @@ svg {
 
 .reply-preview-content strong {
   font-size: 12.5px;
-  color: #ffffff;
 }
 
 .reply-preview-content span {
@@ -845,13 +895,14 @@ svg {
 
 .messages-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background-color: #000000;
 }
 
 .msg-bubble {
@@ -862,6 +913,7 @@ svg {
   border-radius: 14px;
   user-select: none;
   touch-action: pan-y;
+  word-break: break-word;
   transition: transform 0.12s ease, background-color 0.08s linear, color 0.08s linear, box-shadow 0.08s linear;
 }
 
@@ -1316,19 +1368,23 @@ svg {
 
 .emoji-picker-panel {
   height: 270px;
+  width: 100%;
   background-color: #0a0a0a;
   border-top: 1px solid #262626;
   display: flex;
   flex-direction: column;
   padding: 8px 12px;
+  flex-shrink: 0;
+  z-index: 40;
   animation: fadeSlideUp 0.15s ease-out;
 }
 
 .emoji-category-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 8px;
+  flex-shrink: 0;
 }
 
 .emoji-cat-btn {
@@ -1339,6 +1395,9 @@ svg {
   color: #a3a3a3;
   font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -1361,9 +1420,10 @@ svg {
 
 .emoji-grid {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -1387,6 +1447,8 @@ svg {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+  flex-shrink: 0;
+  z-index: 40;
   animation: fadeSlideUp 0.15s ease-out;
 }
 
@@ -1438,6 +1500,7 @@ svg {
   align-items: center;
   gap: 10px;
   font-size: 13px;
+  flex-shrink: 0;
   animation: fadeSlideUp 0.14s ease-out;
 }
 
@@ -1458,19 +1521,22 @@ svg {
 
 .composer {
   min-height: 58px;
-  padding: 8px 10px;
+  width: 100%;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
   border-top: 1px solid #262626;
   background-color: #000000;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  z-index: 40;
 }
 
 .composer input {
   flex: 1;
   min-width: 0;
-  padding: 11px 14px;
+  height: 42px;
+  padding: 0 14px;
   border-radius: 20px;
   border: 1px solid #333333;
   background-color: #0a0a0a;
@@ -1511,12 +1577,14 @@ svg {
   width: 18px;
   height: 18px;
 }
-/* ---------------- [STYLE v3 - END]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
+/* ---------------- [STYLE v6 - END]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 
-/* ---------------- [STYLE v3 - START]: DRAWERS, VIDEO CALL & MODALS ---------------- */
+/* ---------------- [STYLE v6 - START]: DRAWERS, VIDEO CALL & MODALS ---------------- */
 .peer-info-drawer {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   background-color: #000000;
   z-index: 48;
   display: flex;
@@ -1526,8 +1594,10 @@ svg {
 
 .peer-info-body {
   flex: 1;
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .profile-hero {
@@ -1565,6 +1635,7 @@ svg {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
   background-color: #0a0a0a;
@@ -1587,6 +1658,8 @@ svg {
 .call-overlay {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   background-color: #000000;
   z-index: 70;
   display: flex;
@@ -1596,8 +1669,8 @@ svg {
 }
 
 .call-top-bar {
-  height: 60px;
-  padding: 0 12px;
+  height: calc(60px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1632,6 +1705,7 @@ svg {
 .call-stage {
   position: relative;
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1704,7 +1778,7 @@ svg {
 
 .incoming-call-bar,
 .no-answer-bar {
-  padding: 18px 20px 24px;
+  padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1757,7 +1831,7 @@ svg {
 }
 
 .call-controls-panel {
-  padding: 14px 12px 22px;
+  padding: 14px 12px calc(22px + env(safe-area-inset-bottom));
   background-color: #0a0a0a;
   border-top: 1px solid #262626;
   display: grid;
@@ -1917,4 +1991,8 @@ svg {
   font-size: 13px;
   cursor: pointer;
 }
-/* ---------------- [STYLE v3 - END]: DRAWERS, VIDEO CALL & MODALS ---------------- */
+/* ---------------- [STYLE v6 - END]: DRAWERS, VIDEO CALL & MODALS ---------------- */
+
+/* =====================================================================
+ * END OF FILE: public/style.css | EDIT VERSION: v6
+ * ===================================================================== */
