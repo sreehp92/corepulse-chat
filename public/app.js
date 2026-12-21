@@ -885,12 +885,19 @@
       pc.close();
       pc = null;
     }
+    await loadIceServers();
+
     remoteStream = new MediaStream();
     remoteVideoEl.srcObject = remoteStream;
     remoteVideoEl.muted = false;
     pendingIceCandidates = [];
 
-    pc = new RTCPeerConnection(rtcConfig);
+    const activeRtcConfig = {
+      ...rtcConfig,
+      iceCandidatePoolSize: 10
+    };
+
+    pc = new RTCPeerConnection(activeRtcConfig);
 
     pc.onicecandidate = (ev) => {
       if (ev.candidate && targetPeer) {
@@ -899,6 +906,13 @@
           to: normUser(targetPeer),
           candidate: ev.candidate
         });
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      if (!pc) return;
+      if (pc.iceConnectionState === 'failed' && typeof pc.restartIce === 'function') {
+        pc.restartIce();
       }
     };
 
@@ -1180,6 +1194,7 @@
   }
   /* ---------------- [APP v6 - END]: CALL ENGINE ---------------- */
 
+  
   /* ---------------- [APP v6 - START]: USERS, SEARCH, REQUESTS & NAVIGATION ---------------- */
   function formatPresenceSingleLine(peer) {
     const clean = normUser(peer);
@@ -2523,8 +2538,23 @@
       .join('');
   }
 
-  function renderMessages(shouldScrollBottom = true) {
+  function isNearBottom(el, threshold = 90) {
+    if (!el) return true;
+    return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+  }
+
+  function scrollMessagesToBottom(force = false) {
+    if (!messagesListEl) return;
+    if (!force && !isNearBottom(messagesListEl)) return;
+    requestAnimationFrame(() => {
+      messagesListEl.scrollTop = messagesListEl.scrollHeight;
+    });
+  }
+
+  function renderMessages(shouldScrollBottom = false) {
     if (!activePeer) return;
+    const prevScrollTop = messagesListEl.scrollTop;
+    const wasNearBottom = isNearBottom(messagesListEl);
     const msgs = getMessages(activePeer);
     messagesListEl.innerHTML = '';
 
@@ -2666,26 +2696,56 @@
       const speedBtn = bubble.querySelector('.voice-speed-btn');
       const audioEl = bubble.querySelector('audio');
       const durBadgeEl = bubble.querySelector('.audio-exact-dur');
+      const waveBars = bubble.querySelectorAll('.voice-bar');
+
       if (playBtn && audioEl && durBadgeEl) {
         const lockedSec = Number(durBadgeEl.dataset.lockedSec) || 0;
         const lockedText = formatDuration(lockedSec);
         durBadgeEl.textContent = lockedText;
 
+        const setWaveActive = (active) => {
+          waveBars.forEach((bar, i) => {
+            bar.classList.toggle('active-bar', active);
+            bar.style.animationDelay = active ? `${(i % 6) * 0.08}s` : '0s';
+          });
+        };
+
         playBtn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           if (!audioEl.src) return;
           if (audioEl.paused) {
+            document.querySelectorAll('.msg-audio-card audio').forEach((other) => {
+              if (other !== audioEl && !other.paused) {
+                other.pause();
+                const parentCard = other.closest('.msg-audio-card');
+                const ob = parentCard && parentCard.querySelector('.voice-play-btn');
+                if (ob) ob.textContent = '▶';
+                parentCard &&
+                  parentCard.querySelectorAll('.voice-bar').forEach((b) => {
+                    b.classList.remove('active-bar');
+                    b.style.animationDelay = '0s';
+                  });
+              }
+            });
             audioEl.play().catch(() => {});
             playBtn.textContent = '❚❚';
+            setWaveActive(true);
           } else {
             audioEl.pause();
             playBtn.textContent = '▶';
+            setWaveActive(false);
           }
+        });
+
+        audioEl.addEventListener('pause', () => {
+          playBtn.textContent = '▶';
+          setWaveActive(false);
         });
 
         audioEl.addEventListener('ended', () => {
           playBtn.textContent = '▶';
           durBadgeEl.textContent = lockedText;
+          setWaveActive(false);
         });
 
         if (speedBtn) {
@@ -2809,12 +2869,14 @@
       messagesListEl.appendChild(bubble);
     }
 
-    if (shouldScrollBottom) {
-      scrollMessagesToBottom();
+    if (shouldScrollBottom || wasNearBottom) {
+      scrollMessagesToBottom(true);
+    } else {
+      messagesListEl.scrollTop = prevScrollTop;
     }
   }
   /* ---------------- [APP v6 - END]: MESSAGES, ACTIONS & RENDERING ---------------- */
-
+  
   /* ---------------- [APP v6 - START]: TABS & EMOJI PICKER ---------------- */
   function renderChatsTab() {
     const me = normUser(currentUser.username);
@@ -3830,13 +3892,21 @@
     videoInput.click();
   });
 
+  // ---------------- [VIDEO UPLOAD & SOCKETS v8 - START] ----------------
   videoInput.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file || !activePeer || !currentUser) return;
+
     const targetPeer = activePeer;
     const caption = messageInput.value.trim();
     messageInput.value = '';
     updateComposerActionState();
+
+    const maxBytes = 35 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      e.target.value = '';
+      return;
+    }
 
     const localBlobUrl = URL.createObjectURL(file);
     const pendingVid = createMessageObject(targetPeer, {
@@ -3844,13 +3914,17 @@
       mediaUrl: localBlobUrl,
       fileName: file.name,
       text: caption,
-      uploading: false
+      uploading: true
     });
 
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
-      if (!dataUrl) return;
+      if (!dataUrl) {
+        pendingVid.uploading = false;
+        renderMessages(false);
+        return;
+      }
       pendingVid.mediaUrl = dataUrl;
       pendingVid.uploading = false;
       renderMessages(false);
@@ -3860,6 +3934,13 @@
         from: normUser(currentUser.username),
         to: normUser(targetPeer)
       });
+      setTimeout(() => {
+        try { URL.revokeObjectURL(localBlobUrl); } catch (_) {}
+      }, 15000);
+    };
+    reader.onerror = () => {
+      pendingVid.uploading = false;
+      renderMessages(false);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -3919,6 +4000,7 @@
     createMessageObject(activePeer, { type: 'text', text: txt });
     messageInput.value = '';
     updateComposerActionState();
+    scrollMessagesToBottom(true);
     messageInput.focus();
   });
 
@@ -3934,6 +4016,7 @@
         createMessageObject(activePeer, { type: 'text', text: txt });
         messageInput.value = '';
         updateComposerActionState();
+        scrollMessagesToBottom(true);
         messageInput.focus();
       }
     }
@@ -4100,6 +4183,22 @@
         readAt: isViewingNow ? receivedAt : null
       });
     }
+
+    syncStateToServer();
+    socket.emit('message-delivered', { msgId: msg.id, from: senderClean, receivedAt });
+    if (isViewingNow) {
+      socket.emit('message-read', { by: me, peer: senderClean, readAt: receivedAt });
+      renderMessages(false);
+    } else if (!(state.mutedPeers && state.mutedPeers[senderClean])) {
+      triggerPushNotification(
+        getUserDisplayName(senderClean),
+        msg.type === 'text' ? msg.text : `Sent a ${msg.type}`
+      );
+    }
+    renderChatsTab();
+    updateBadges();
+  });
+// ---------------- [VIDEO UPLOAD & SOCKETS v8 - END] ----------------
 
     syncStateToServer();
     socket.emit('message-delivered', { msgId: msg.id, from: senderClean, receivedAt });
