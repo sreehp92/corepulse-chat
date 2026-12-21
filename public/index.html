@@ -7,29 +7,55 @@
   <title>CorePulse Chat</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="style.css?v=r2" />
+  <!-- ---------------- [FRONT/SIGNIN v1 - START]: GOOGLE FONTS ---------------- -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- ---------------- [FRONT/SIGNIN v1 - END]: GOOGLE FONTS ---------------- -->
 </head>
 <body>
   <!-- Login Screen -->
+  <!-- ---------------- [FRONT/SIGNIN v1 - START]: SIGN-IN SCREEN ---------------- -->
   <main id="login-screen" class="screen active">
     <div class="auth-card">
+      <div class="auth-badge">CorePulse</div>
       <h1 class="brand-title">CorePulse Chat</h1>
-      <p class="brand-sub">Sign in to continue</p>
+      <p class="brand-sub">Sign in with your username and screen name to continue.</p>
 
-      <form id="login-form" autocomplete="off">
+      <form id="login-form" autocomplete="off" novalidate>
         <div class="field">
           <label for="username-input">Username</label>
-          <input id="username-input" type="text" placeholder="Username" required />
+          <input
+            id="username-input"
+            type="text"
+            inputmode="text"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="e.g. arun_dev"
+            required
+          />
         </div>
 
         <div class="field">
           <label for="display-name-input">Screen Name</label>
-          <input id="display-name-input" type="text" placeholder="Screen Name" required />
+          <input
+            id="display-name-input"
+            type="text"
+            autocomplete="name"
+            placeholder="Your display name"
+            required
+          />
         </div>
 
         <button id="signin-btn" type="submit" class="btn-primary">Continue</button>
       </form>
     </div>
   </main>
+  <!-- ---------------- [FRONT/SIGNIN v1 - END]: SIGN-IN SCREEN ---------------- -->
 
   <!-- Main Workspace -->
   <section id="chat-screen" class="screen">
