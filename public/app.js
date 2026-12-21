@@ -1,43 +1,42 @@
 /* =====================================================================
- * FILE: public/app.js | EDIT VERSION: v3 (All 10 Chat Page Fixes - 1 to 10)
+ * FILE: public/app.js | EDIT VERSION: v6 (Full Code - Header, Keyboard, WebRTC, Emoji)
  * ===================================================================== */
 
 (() => {
-  /* ---------------- [CHANGE 1 | v3 - START]: EMOJI 6 CATEGORIES ---------------- */
+  /* ---------------- [APP v6 - START]: SOCKET, EMOJI (6 CATEGORIES, ~240) ---------------- */
   const socket = io();
 
   const DEFAULT_REACTIONS = ['❤️', '😂', '😮', '😢', '👍'];
 
   const EMOJI_CATEGORIES = {
     smileys: [
-      '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺','😚','😙','🥲',
-      '😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔',
-      '😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁'
+      '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙',
+      '🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬'
     ],
     gestures: [
-      '👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝','👍','👎','✊',
-      '👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','🧠','🫀','🫁'
+      '👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝','👍','👎',
+      '✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍','💅','🤳','💪','👀','👂','🧠','🫀','🫂','🎉'
     ],
     hearts: [
-      '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣','💕','💞','💓','💗','💖','💘','💝','💟','🔴','🟠',
-      '🟡','🟢','🔵','🟣','⚫','⚪','🟤','⭕','❌','🚫','⛔','🛑','💢','💥','💫','💦','💨','🕳','💣','💬','💤'
+      '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣','💕','💞','💓','💗','💖','💘','💝','💟','💯',
+      '💢','💥','💫','💦','💨','🔥','⭐','🌟','✨','⚡','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🟤','💎'
     ],
     nature: [
-      '🌱','🌿','🍀','🍃','🌺','🌸','🌼','🌻','🌹','🌷','🌵','🌴','🌲','🌳','🌾','🍄','🌞','🌙','⭐','🌟','⚡',
-      '🔥','💧','🌊','🌈','❄️','☃️','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵'
+      '🌱','🌿','🍀','🍃','🌺','🌸','🌼','🌻','🌹','🌷','🌵','🌴','🌲','🌳','🌾','🍄','🌞','🌙','🌈','❄️',
+      '💧','🌊','☁️','☀️','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🦋'
     ],
     objects: [
       '📱','💻','⌨️','🖥️','📷','📸','🎥','🎞️','📞','☎️','📺','📻','⏰','⏳','💡','🔦','🔋','🔌','💰','💳',
-      '💎','🔧','🔨','⚙️','🔑','🔒','🔓','📦','🎁','🎈','🎉','✉️','📩','📝','📁','📂','📅','📌','📍','🧭'
+      '🔧','🔨','⚙️','🔑','🔒','🔓','📦','🎁','🎈','✉️','📩','📝','📁','📂','📅','📌','📍','🧭','🚗','✈️'
     ],
     symbols: [
-      '✅','❎','❗','❕','❓','❔','‼','⁉','⚠','🚸','🔱','⚜','🔰','♻','❇','✳','🌐','💠','Ⓜ','🌀','🏧','🚾',
-      '♿','🅿','🈳','🈂','🛂','🛃','🛄','🛅','🚹','🚺','🚼','🚻','🚮','🎦','📶','🈁','🔣','ℹ','🔤','🔡','🔠'
+      '✅','❎','❗','❕','❓','❔','‼','⁉','⚠','🚫','⛔','🛑','⭕','❌','♻️','✳️','❇️','🌐','💠','Ⓜ️',
+      '🌀','🏧','♿','🅿️','ℹ️','🔄','▶️','⏸️','⏹️','⏭️','⏮️','🔀','🔁','🔊','🔇','🔔','🔕','💬','🕒','✔️'
     ]
   };
-  /* ---------------- [CHANGE 1 | v3 - END]: EMOJI 6 CATEGORIES ---------------- */
+  /* ---------------- [APP v6 - END]: SOCKET, EMOJI (6 CATEGORIES, ~240) ---------------- */
 
-  /* ---------------- [CHANGE 2 | v3 - START]: STATE, LOCK & DISAPPEAR STORE ---------------- */
+  /* ---------------- [APP v6 - START]: STATE & HELPERS ---------------- */
   function normUser(u) {
     return String(u || '').trim().toLowerCase().replace(/^@+/, '');
   }
@@ -147,17 +146,31 @@
   let ringInterval = null;
   let outgoingRingInterval = null;
   let wakeLockSentinel = null;
-  /* ---------------- [CHANGE 2 | v3 - END]: STATE, LOCK & DISAPPEAR STORE ---------------- */
+  /* ---------------- [APP v6 - END]: STATE & HELPERS ---------------- */
 
-  /* ---------------- [CHANGE 3 | v3 - START]: WEBRTC & CHAT DOM REFERENCES ---------------- */
-  const RTC_CONFIG = {
+  /* ---------------- [APP v6 - START]: WEBRTC (STUN + OPTIONAL TURN) ---------------- */
+  let rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun.stunprotocol.org:3478' },
       { urls: 'stun:stun.services.mozilla.com:3478' }
     ]
   };
+
+  async function loadIceServers() {
+    try {
+      const res = await fetch('/api/ice-servers', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
+          rtcConfig = { iceServers: data.iceServers };
+        }
+      }
+    } catch (_) {
+      // Fallback to default STUN list
+    }
+  }
+  loadIceServers();
 
   let pc = null;
   let localStream = null;
@@ -172,7 +185,9 @@
   let isMuted = false;
   let isSpeakerOn = false;
   let isVideoEnabled = false;
+  /* ---------------- [APP v6 - END]: WEBRTC (STUN + OPTIONAL TURN) ---------------- */
 
+  /* ---------------- [APP v6 - START]: DOM REFERENCES ---------------- */
   const loginScreen = document.getElementById('login-screen');
   const chatScreen = document.getElementById('chat-screen');
   const loginForm = document.getElementById('login-form');
@@ -275,6 +290,7 @@
 
   const emojiBtn = document.getElementById('emoji-btn');
   const emojiPickerPanel = document.getElementById('emoji-picker-panel');
+  const emojiCategoryTabs = document.getElementById('emoji-category-tabs');
   const emojiGridEl = document.getElementById('emoji-grid');
   const emojiSearchInput = document.getElementById('emoji-search-input');
 
@@ -337,36 +353,51 @@
   const forwardModal = document.getElementById('forward-modal');
   const forwardTargetsList = document.getElementById('forward-targets-list');
   const closeForwardModalBtn = document.getElementById('close-forward-modal-btn');
-  /* ---------------- [CHANGE 3 | v3 - END]: WEBRTC & CHAT DOM REFERENCES ---------------- */
+  /* ---------------- [APP v6 - END]: DOM REFERENCES ---------------- */
 
-  /* ---------------- [CHANGE 4 | v3 - START]: KEYBOARD & INPUT CLEANUP ---------------- */
-  function configureCleanChatInput() {
-    if (!messageInput) return;
-    messageInput.setAttribute('autocomplete', 'off');
-    messageInput.setAttribute('autocorrect', 'off');
-    messageInput.setAttribute('autocapitalize', 'sentences');
-    messageInput.setAttribute('spellcheck', 'false');
-    messageInput.setAttribute('enterkeyhint', 'send');
+  /* ---------------- [APP v6 - START]: KEYBOARD & VIEWPORT FRAME FIX ---------------- */
+  function scrollMessagesToBottom() {
+    if (!messagesListEl) return;
+    requestAnimationFrame(() => {
+      messagesListEl.scrollTop = messagesListEl.scrollHeight;
+    });
   }
 
-  configureCleanChatInput();
-  /* ---------------- [CHANGE 4 | v3 - END]: KEYBOARD & INPUT CLEANUP ---------------- */
-
-  /* ---------------- [CHANGE 5 | v3 - START]: REPLY BAR NEAR INPUT BOX ---------------- */
-  function attachReplyBarNearInput() {
-    if (!replyPreviewBar || !messageInput) return;
-    const composerEl =
-      messageInput.closest('.chat-input-bar, .composer-bar, .input-area, .message-composer') ||
-      messageInput.parentElement;
-    if (composerEl && composerEl.parentElement) {
-      composerEl.parentElement.insertBefore(replyPreviewBar, composerEl);
-      replyPreviewBar.style.order = '98';
-      composerEl.style.order = '99';
-      replyPreviewBar.style.marginBottom = '4px';
-      replyPreviewBar.style.borderRadius = '10px';
+  function handleViewportResize() {
+    if (!window.visualViewport || !conversationDrawer) return;
+    const vv = window.visualViewport;
+    if (conversationDrawer.classList.contains('open')) {
+      conversationDrawer.style.height = `${vv.height}px`;
+      conversationDrawer.style.top = `${vv.offsetTop}px`;
+      scrollMessagesToBottom();
+    } else {
+      conversationDrawer.style.height = '';
+      conversationDrawer.style.top = '';
     }
   }
 
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleViewportResize);
+    window.visualViewport.addEventListener('scroll', handleViewportResize);
+  }
+
+  if (messageInput) {
+    messageInput.addEventListener('focus', () => {
+      setTimeout(() => {
+        handleViewportResize();
+        scrollMessagesToBottom();
+      }, 150);
+    });
+    messageInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        conversationDrawer.style.height = '';
+        conversationDrawer.style.top = '';
+      }, 120);
+    });
+  }
+  /* ---------------- [APP v6 - END]: KEYBOARD & VIEWPORT FRAME FIX ---------------- */
+
+  /* ---------------- [APP v6 - START]: REPLY, SELECTION & MEDIA HELPERS ---------------- */
   function setReplyTarget(msg) {
     if (!msg || msg.type === 'system') return;
     const snippet = msg.type === 'text' ? msg.text : `[${msg.type}]`;
@@ -377,7 +408,6 @@
     };
     replyToLabel.textContent = `@${msg.sender}`;
     replyToSnippet.textContent = snippet;
-    attachReplyBarNearInput();
     replyPreviewBar.classList.remove('hidden');
     messageInput.focus();
   }
@@ -385,46 +415,6 @@
   function clearReplyTarget() {
     replyingToMsg = null;
     replyPreviewBar.classList.add('hidden');
-  }
-  /* ---------------- [CHANGE 5 | v3 - END]: REPLY BAR NEAR INPUT BOX ---------------- */
-
-  /* ---------------- [CHANGE 6 | v3 - START]: LONG PRESS SELECTION TOOLBAR (5 ACTIONS + COUNT) ---------------- */
-  function ensureAllSelectionToolbarButtons() {
-    if (!messageSelectionBar) return;
-    let countEl = selectedCountLabel || messageSelectionBar.querySelector('[data-sel-count]');
-    if (!countEl) {
-      countEl = document.createElement('span');
-      countEl.setAttribute('data-sel-count', '1');
-      countEl.style.fontWeight = '700';
-      countEl.style.minWidth = '20px';
-      messageSelectionBar.prepend(countEl);
-    }
-
-    const defs = [
-      { id: 'star-selected-msgs-btn', label: 'Star', handler: starSelectedMessages },
-      { id: 'selected-msg-info-btn', label: 'Info', handler: openMessageInfoModal },
-      { id: 'reply-selected-msg-btn', label: 'Reply', handler: replyToSelectedMessage },
-      { id: 'forward-selected-msgs-btn', label: 'Forward', handler: openForwardModal },
-      { id: 'delete-selected-msgs-btn', label: 'Delete', handler: deleteSelectedMessages }
-    ];
-
-    defs.forEach((d) => {
-      let btn = document.getElementById(d.id);
-      if (!btn) {
-        btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = d.id;
-        btn.className = 'small-outline-btn';
-        btn.textContent = d.label;
-        messageSelectionBar.appendChild(btn);
-      } else if (!btn.textContent || !btn.textContent.trim()) {
-        btn.textContent = d.label;
-      }
-      if (!btn.dataset.boundV3) {
-        btn.dataset.boundV3 = '1';
-        btn.addEventListener('click', d.handler);
-      }
-    });
   }
 
   function toggleMessageMark(msgId) {
@@ -440,18 +430,12 @@
   }
 
   function updateSelectionToolbar() {
-    ensureAllSelectionToolbarButtons();
     const count = selectedMessageIds.size;
-    const countEl = selectedCountLabel || messageSelectionBar.querySelector('[data-sel-count]');
-
     if (count > 0) {
       normalSelectionBar.classList.add('hidden');
       listSelectionBar.classList.add('hidden');
       messageSelectionBar.classList.remove('hidden');
-      messageSelectionBar.style.display = 'flex';
-      messageSelectionBar.style.alignItems = 'center';
-      messageSelectionBar.style.gap = '6px';
-      if (countEl) countEl.textContent = String(count);
+      if (selectedCountLabel) selectedCountLabel.textContent = String(count);
 
       let canEditOne = false;
       if (count === 1 && activePeer) {
@@ -481,18 +465,15 @@
       }
     } else {
       messageSelectionBar.classList.add('hidden');
-      messageSelectionBar.style.display = '';
       if (selectedListItems.size > 0) {
         listSelectionBar.classList.remove('hidden');
       } else {
         normalSelectionBar.classList.remove('hidden');
       }
-      if (countEl) countEl.textContent = '0';
+      if (selectedCountLabel) selectedCountLabel.textContent = '0';
     }
   }
-  /* ---------------- [CHANGE 6 | v3 - END]: LONG PRESS SELECTION TOOLBAR (5 ACTIONS + COUNT) ---------------- */
 
-  /* ---------------- [CHANGE 7 | v3 - START]: IMAGE & VIDEO LOAD / FORMAT FIX ---------------- */
   function compressImageFileToDataUrl(file, maxSide = 960, quality = 0.78) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -534,17 +515,6 @@
     });
   }
 
-  function readVideoFileAsDataUrl(file) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(file);
-    });
-  }
-  /* ---------------- [CHANGE 7 | v3 - END]: IMAGE & VIDEO LOAD / FORMAT FIX ---------------- */
-
-  /* ---------------- [CHANGE 8 | v3 - START]: 3-DOTS MEDIA VIEWER ---------------- */
   function openChatMediaViewer(peer) {
     const cleanPeer = normUser(peer || activePeer);
     if (!cleanPeer) return;
@@ -613,9 +583,7 @@
 
     utilityDrawer.classList.remove('hidden');
   }
-  /* ---------------- [CHANGE 8 | v3 - END]: 3-DOTS MEDIA VIEWER ---------------- */
 
-  /* ---------------- [CHANGE 9 | v3 - START]: DISAPPEARING MESSAGES & CHAT LOCK ---------------- */
   function pruneExpiredDisappearingMessages(peer) {
     const cleanPeer = normUser(peer);
     if (!cleanPeer) return false;
@@ -655,32 +623,6 @@
     }
     return false;
   }
-  /* ---------------- [CHANGE 9 | v3 - END]: DISAPPEARING MESSAGES & CHAT LOCK ---------------- */
-
-  /* ---------------- [CHANGE 10 | v3 - START]: PORTRAIT FULLSCREEN VIDEO & LIVE END TIME ---------------- */
-  function applyPortraitFullScreenVideoLayout() {
-    const isVideoCallActive = !callOverlay.classList.contains('hidden') && callKind === 'video';
-    if (remoteVideoFrame) {
-      remoteVideoFrame.style.position = isVideoCallActive ? 'fixed' : '';
-      remoteVideoFrame.style.inset = isVideoCallActive ? '0' : '';
-      remoteVideoFrame.style.width = isVideoCallActive ? '100vw' : '';
-      remoteVideoFrame.style.height = isVideoCallActive ? '100dvh' : '';
-      remoteVideoFrame.style.zIndex = isVideoCallActive ? '1' : '';
-    }
-    if (remoteVideoEl) {
-      remoteVideoEl.style.width = isVideoCallActive ? '100%' : '';
-      remoteVideoEl.style.height = isVideoCallActive ? '100%' : '';
-      remoteVideoEl.style.objectFit = isVideoCallActive ? 'cover' : '';
-    }
-    if (localVideoEl) {
-      localVideoEl.style.zIndex = isVideoCallActive ? '3' : '';
-      if (isVideoCallActive) {
-        localVideoEl.style.width = '104px';
-        localVideoEl.style.height = '156px';
-        localVideoEl.style.objectFit = 'cover';
-      }
-    }
-  }
 
   function formatLiveLocationEndTimeLabel(msg) {
     if (!msg || !msg.location) return '';
@@ -691,8 +633,9 @@
     const endTs = baseTime + Number(msg.location.durationMinutes) * 60 * 1000;
     return `Live (${msg.location.durationMinutes}m) • Ends ${formatTime12h(endTs)}`;
   }
-  /* ---------------- [CHANGE 10 | v3 - END]: PORTRAIT FULLSCREEN VIDEO & LIVE END TIME ---------------- */
+  /* ---------------- [APP v6 - END]: REPLY, SELECTION & MEDIA HELPERS ---------------- */
 
+  /* ---------------- [APP v6 - START]: CORE SYNC, THEME & AUDIO TONES ---------------- */
   function syncStateToServer() {
     if (!currentUser) return;
     socket.emit('sync-user-state', {
@@ -901,7 +844,9 @@
   }
 
   setupMovableSelfView();
+  /* ---------------- [APP v6 - END]: CORE SYNC, THEME & AUDIO TONES ---------------- */
 
+  /* ---------------- [APP v6 - START]: CALL ENGINE ---------------- */
   function setCallAvatarView(peer) {
     const u = getUserObj(peer);
     const letter = (u.displayName || peer || 'U').slice(0, 1).toUpperCase();
@@ -923,7 +868,6 @@
     toggleVideoBtn.classList.toggle('active-toggle', isVideoEnabled);
     toggleMuteBtn.classList.toggle('active-toggle', isMuted);
     toggleSpeakerBtn.classList.toggle('active-toggle', isSpeakerOn);
-    applyPortraitFullScreenVideoLayout();
   }
 
   async function flushPendingIceCandidates() {
@@ -946,7 +890,7 @@
     remoteVideoEl.muted = false;
     pendingIceCandidates = [];
 
-    pc = new RTCPeerConnection(RTC_CONFIG);
+    pc = new RTCPeerConnection(rtcConfig);
 
     pc.onicecandidate = (ev) => {
       if (ev.candidate && targetPeer) {
@@ -1054,6 +998,7 @@
     const cleanPeer = normUser(peer);
     if (!cleanPeer || !currentUser) return;
 
+    await loadIceServers();
     cleanupCallMediaAndOverlay();
     callPeer = cleanPeer;
     callKind = kind === 'video' ? 'video' : 'voice';
@@ -1071,7 +1016,6 @@
     noAnswerBar.classList.add('hidden');
     activeCallControls.classList.remove('hidden');
     callOverlay.classList.remove('hidden');
-    applyPortraitFullScreenVideoLayout();
     acquireCallWakeLock();
     playOutgoingCallingTone();
 
@@ -1149,6 +1093,7 @@
   async function attendIncomingCall() {
     stopAllCallTones();
     if (!incomingOfferPayload || !callPeer) return;
+    await loadIceServers();
     const payload = incomingOfferPayload;
     incomingOfferPayload = null;
     callAvatarCircle.classList.remove('call-ring-anim');
@@ -1232,9 +1177,10 @@
     incomingCallBar.classList.add('hidden');
     noAnswerBar.classList.add('hidden');
     activeCallControls.classList.add('hidden');
-    applyPortraitFullScreenVideoLayout();
   }
+  /* ---------------- [APP v6 - END]: CALL ENGINE ---------------- */
 
+  /* ---------------- [APP v6 - START]: USERS, SEARCH, REQUESTS & NAVIGATION ---------------- */
   function formatPresenceSingleLine(peer) {
     const clean = normUser(peer);
     if (!clean) return 'Offline';
@@ -1609,6 +1555,7 @@
     socket.emit('get-presence', { target: peer });
 
     conversationDrawer.classList.add('open');
+    handleViewportResize();
     if (pushStep) {
       try {
         history.pushState({ cpLayer: 'chat', peer }, '');
@@ -1630,6 +1577,8 @@
     hideReactionPopover();
     hidePanels();
     peerInfoDrawer.classList.add('hidden');
+    conversationDrawer.style.height = '';
+    conversationDrawer.style.top = '';
     conversationDrawer.classList.remove('open');
   }
 
@@ -1709,7 +1658,9 @@
       handleStepBack();
     }
   });
+  /* ---------------- [APP v6 - END]: USERS, SEARCH, REQUESTS & NAVIGATION ---------------- */
 
+  /* ---------------- [APP v6 - START]: LIST SELECTION, SETTINGS & PEER INFO ---------------- */
   function updateListSelectionBar() {
     const count = selectedListItems.size;
     if (count > 0) {
@@ -2138,7 +2089,9 @@
       }
     }
   }
+  /* ---------------- [APP v6 - END]: LIST SELECTION, SETTINGS & PEER INFO ---------------- */
 
+  /* ---------------- [APP v6 - START]: MESSAGES, ACTIONS & RENDERING ---------------- */
   function createMessageObject(peerUsername, payload) {
     const me = normUser(currentUser.username);
     const peer = normUser(peerUsername);
@@ -2400,9 +2353,7 @@
   });
 
   saveDocFromModalBtn.addEventListener('click', () => {
-    if (activeDocForModal) {
-      saveDocumentFile(activeDocForModal);
-    }
+    if (activeDocForModal) saveDocumentFile(activeDocForModal);
   });
 
   function openForwardModal() {
@@ -2859,10 +2810,12 @@
     }
 
     if (shouldScrollBottom) {
-      messagesListEl.scrollTop = messagesListEl.scrollHeight;
+      scrollMessagesToBottom();
     }
   }
+  /* ---------------- [APP v6 - END]: MESSAGES, ACTIONS & RENDERING ---------------- */
 
+  /* ---------------- [APP v6 - START]: TABS & EMOJI PICKER ---------------- */
   function renderChatsTab() {
     const me = normUser(currentUser.username);
     const peerSet = new Set();
@@ -3291,39 +3244,11 @@
     updateBadges();
   }
 
-  function ensureEmojiCategoryTabs() {
-    if (!emojiPickerPanel) return;
-    const catKeys = Object.keys(EMOJI_CATEGORIES);
-    let catBar = emojiPickerPanel.querySelector('.emoji-cat-bar');
-    if (!catBar) {
-      catBar = document.createElement('div');
-      catBar.className = 'emoji-cat-bar';
-      catBar.style.display = 'flex';
-      catBar.style.flexWrap = 'wrap';
-      catBar.style.gap = '4px';
-      catBar.style.padding = '6px';
-      emojiPickerPanel.prepend(catBar);
-    }
-
-    const labels = {
-      smileys: 'Smileys',
-      gestures: 'Gestures',
-      hearts: 'Hearts',
-      nature: 'Nature',
-      objects: 'Objects',
-      symbols: 'Symbols'
-    };
-
-    catBar.innerHTML = catKeys
-      .map(
-        (k) => `<button type="button" class="emoji-cat-btn ${activeEmojiCategory === k ? 'active' : ''}" data-cat="${escapeHtml(k)}">${escapeHtml(labels[k] || k)}</button>`
-      )
-      .join('');
-
-    catBar.querySelectorAll('.emoji-cat-btn').forEach((catBtn) => {
-      catBtn.addEventListener('click', () => {
-        activeEmojiCategory = catBtn.dataset.cat;
-        catBar.querySelectorAll('.emoji-cat-btn').forEach((b) => {
+  if (emojiCategoryTabs) {
+    emojiCategoryTabs.querySelectorAll('.emoji-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeEmojiCategory = btn.dataset.cat;
+        emojiCategoryTabs.querySelectorAll('.emoji-cat-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.cat === activeEmojiCategory);
         });
         renderEmojiGrid();
@@ -3332,7 +3257,6 @@
   }
 
   function renderEmojiGrid() {
-    ensureEmojiCategoryTabs();
     const baseList = EMOJI_CATEGORIES[activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
     const filter = (emojiSearchInput.value || '').trim().toLowerCase();
     const list = filter ? baseList.filter((e) => e.includes(filter)) : baseList;
@@ -3351,7 +3275,9 @@
       emojiGridEl.appendChild(btn);
     });
   }
+  /* ---------------- [APP v6 - END]: TABS & EMOJI PICKER ---------------- */
 
+  /* ---------------- [APP v6 - START]: AUDIO RECORDING, LOCATION & LOGIN ---------------- */
   async function startAudioRecording() {
     if (isRecording) return;
     try {
@@ -3570,13 +3496,8 @@
       username: normUser(userObj.username),
       displayName: (userObj.displayName || normUser(userObj.username)).trim()
     };
-    if (sid) {
-      sessionId = sid;
-    }
-
-    if (serverState) {
-      mergeServerState(serverState);
-    }
+    if (sid) sessionId = sid;
+    if (serverState) mergeServerState(serverState);
 
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
@@ -3585,9 +3506,6 @@
     loginScreen.classList.remove('active');
     chatScreen.classList.add('active');
     ensureUserExists(currentUser.username, currentUser.displayName);
-    configureCleanChatInput();
-    ensureAllSelectionToolbarButtons();
-    ensureEmojiCategoryTabs();
     applyAccessibilityAndTheme();
     switchTab('chats', false);
 
@@ -3645,13 +3563,11 @@
         enterApp({ username: rawU, displayName: rawD });
       });
   });
+  /* ---------------- [APP v6 - END]: AUDIO RECORDING, LOCATION & LOGIN ---------------- */
 
+  /* ---------------- [APP v6 - START]: EVENT LISTENERS & SOCKETS ---------------- */
   globalBackBtn.addEventListener('click', handleStepBack);
-
-  topReqAlertBtn.addEventListener('click', () => {
-    switchTab('update', true);
-  });
-
+  topReqAlertBtn.addEventListener('click', () => switchTab('update', true));
   clearListSelectionBtn.addEventListener('click', clearListSelection);
   deleteSelectedListBtn.addEventListener('click', deleteSelectedListItems);
 
@@ -3681,10 +3597,8 @@
 
   userSearchInput.addEventListener('input', handleSearchInputChange);
   checkUserBtn.addEventListener('click', runUserSearchCheck);
-
   directRequestBtn.addEventListener('click', () => {
-    if (!verifiedAvailableUser) return;
-    sendRequestTo(verifiedAvailableUser);
+    if (verifiedAvailableUser) sendRequestTo(verifiedAvailableUser);
   });
 
   moreDotsBtn.addEventListener('click', (e) => {
@@ -3733,10 +3647,7 @@
   closePeerInfoBtn.addEventListener('click', () => peerInfoDrawer.classList.add('hidden'));
   cancelReplyBtn.addEventListener('click', clearReplyTarget);
 
-  callMinimizeBtn.addEventListener('click', () => {
-    callOverlay.classList.add('hidden');
-    applyPortraitFullScreenVideoLayout();
-  });
+  callMinimizeBtn.addEventListener('click', () => callOverlay.classList.add('hidden'));
   attendCallBtn.addEventListener('click', attendIncomingCall);
   cutIncomingCallBtn.addEventListener('click', rejectIncomingCall);
   endCallBtn.addEventListener('click', () => endCallSession(true));
@@ -3919,32 +3830,38 @@
     videoInput.click();
   });
 
-  videoInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file || !activePeer) return;
+  videoInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !activePeer || !currentUser) return;
     const targetPeer = activePeer;
     const caption = messageInput.value.trim();
     messageInput.value = '';
     updateComposerActionState();
 
+    const localBlobUrl = URL.createObjectURL(file);
     const pendingVid = createMessageObject(targetPeer, {
       type: 'video',
-      mediaUrl: '',
+      mediaUrl: localBlobUrl,
       fileName: file.name,
       text: caption,
-      uploading: true
+      uploading: false
     });
 
-    const dataUrl = await readVideoFileAsDataUrl(file);
-    pendingVid.mediaUrl = dataUrl || '';
-    pendingVid.uploading = false;
-    renderMessages(false);
-    syncStateToServer();
-    socket.emit('send-message', {
-      ...pendingVid,
-      from: normUser(currentUser.username),
-      to: normUser(targetPeer)
-    });
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      if (!dataUrl) return;
+      pendingVid.mediaUrl = dataUrl;
+      pendingVid.uploading = false;
+      renderMessages(false);
+      syncStateToServer();
+      socket.emit('send-message', {
+        ...pendingVid,
+        from: normUser(currentUser.username),
+        to: normUser(targetPeer)
+      });
+    };
+    reader.readAsDataURL(file);
     e.target.value = '';
   });
 
@@ -4056,10 +3973,6 @@
 
   cancelLockedAudioBtn.addEventListener('click', () => stopAudioRecording(false));
   sendLockedAudioBtn.addEventListener('click', () => stopAudioRecording(true));
-
-  socket.on('session-superseded', () => {
-    // Keep session active across devices/reconnects
-  });
 
   socket.on('connect', () => {
     if (currentUser) {
@@ -4381,8 +4294,9 @@
       hideReactionPopover();
     }
   });
+  /* ---------------- [APP v6 - END]: EVENT LISTENERS & SOCKETS ---------------- */
 })();
 
 /* =====================================================================
- * END OF FILE: public/app.js | EDIT VERSION: v3
+ * END OF FILE: public/app.js | EDIT VERSION: v6
  * ===================================================================== */
