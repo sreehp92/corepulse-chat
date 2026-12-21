@@ -1,8 +1,8 @@
 /* =====================================================================
- * FILE: server.js | EDIT VERSION: v2 (Persistent Sync & No Auto-Logout)
+ * FILE: server.js | EDIT VERSION: v3 (Full v2 Parity + ICE/TURN + Cache Fix)
  * ===================================================================== */
 
-/* ---------------- [PART 1 | v2 - START]: SERVER & STORE SETUP ---------------- */
+/* ---------------- [PART 1 | v3 - START]: SERVER & STORE SETUP ---------------- */
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -29,9 +29,9 @@ if (!fs.existsSync(DATA_DIR)) {
 
 function createDefaultStore() {
   return {
-    users: {}, // username -> { username, displayName, avatarUrl, showOnline, state }
-    offlineQueue: {}, // username -> [msgPayload, ...]
-    sessions: {} // sessionToken -> { username, displayName, createdAt }
+    users: {},        // username -> { username, displayName, avatarUrl, showOnline, state }
+    offlineQueue: {}, // username -> [ { kind, payload }, ... ]
+    sessions: {}      // sessionToken -> { username, displayName, createdAt }
   };
 }
 
@@ -68,9 +68,9 @@ function schedulePersistStore() {
 function normUser(u) {
   return String(u || '').trim().toLowerCase().replace(/^@+/, '');
 }
-/* ---------------- [PART 1 | v2 - END]: SERVER & STORE SETUP ---------------- */
+/* ---------------- [PART 1 | v3 - END]: SERVER & STORE SETUP ---------------- */
 
-/* ---------------- [PART 2 | v2 - START]: COOKIES & SESSION ROUTES ---------------- */
+/* ---------------- [PART 2 | v3 - START]: COOKIES, SESSION & ICE ROUTES ---------------- */
 function parseCookies(req) {
   const header = req.headers.cookie || '';
   const out = {};
@@ -96,7 +96,36 @@ function clearSessionCookie(res) {
   res.setHeader('Set-Cookie', 'cp_sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
 }
 
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '50mb' }));
+
+app.get('/api/ice-servers', (req, res) => {
+  const iceServers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.services.mozilla.com:3478' }
+  ];
+
+  const turnUrlsRaw = process.env.TURN_URLS || process.env.TURN_URL || '';
+  const turnUsername = process.env.TURN_USERNAME || '';
+  const turnCredential = process.env.TURN_CREDENTIAL || '';
+
+  if (turnUrlsRaw) {
+    const urls = turnUrlsRaw
+      .split(',')
+      .map((u) => u.trim())
+      .filter(Boolean);
+
+    if (urls.length > 0) {
+      const turnEntry = { urls };
+      if (turnUsername) turnEntry.username = turnUsername;
+      if (turnCredential) turnEntry.credential = turnCredential;
+      iceServers.push(turnEntry);
+    }
+  }
+
+  return res.json({ iceServers });
+});
 
 app.get('/api/session', (req, res) => {
   const cookies = parseCookies(req);
@@ -170,12 +199,17 @@ app.post('/api/session/logout', (req, res) => {
   clearSessionCookie(res);
   return res.json({ ok: true });
 });
-/* ---------------- [PART 2 | v2 - END]: COOKIES & SESSION ROUTES ---------------- */
+/* ---------------- [PART 2 | v3 - END]: COOKIES, SESSION & ICE ROUTES ---------------- */
 
-/* ---------------- [PART 3 | v2 - START]: STATIC, PWA & HEALTH ---------------- */
+/* ---------------- [PART 3 | v3 - START]: STATIC, PWA & HEALTH ---------------- */
 app.use(express.static(path.join(__dirname, 'public'), {
-  maxAge: '1h',
-  etag: true
+  maxAge: 0,
+  etag: true,
+  setHeaders(res, filePath) {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    }
+  }
 }));
 
 app.get('/manifest.json', (req, res) => {
@@ -193,6 +227,7 @@ app.get('/manifest.json', (req, res) => {
 
 app.get('/sw.js', (req, res) => {
   res.type('application/javascript');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.send(`
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -212,9 +247,9 @@ self.addEventListener('fetch', (event) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', app: 'corepulse-chat' });
 });
-/* ---------------- [PART 3 | v2 - END]: STATIC, PWA & HEALTH ---------------- */
+/* ---------------- [PART 3 | v3 - END]: STATIC, PWA & HEALTH ---------------- */
 
-/* ---------------- [PART 4 | v2 - START]: PRESENCE & SERVER STATE HELPERS ---------------- */
+/* ---------------- [PART 4 | v3 - START]: PRESENCE & SERVER STATE HELPERS ---------------- */
 const onlineUsers = new Map();
 const lastSeenMap = new Map();
 
@@ -421,9 +456,9 @@ function flushOfflineQueueToUser(cleanUsername) {
   }
   schedulePersistStore();
 }
-/* ---------------- [PART 4 | v2 - END]: PRESENCE & SERVER STATE HELPERS ---------------- */
+/* ---------------- [PART 4 | v3 - END]: PRESENCE & SERVER STATE HELPERS ---------------- */
 
-/* ---------------- [PART 5 | v2 - START]: SOCKET.IO EVENTS & LISTEN ---------------- */
+/* ---------------- [PART 5 | v3 - START]: SOCKET.IO EVENTS & LISTEN ---------------- */
 io.on('connection', (socket) => {
   socket.on('register-user', (data = {}, ack) => {
     const clean = addUserSocket(data.username, socket.id, data);
@@ -651,8 +686,8 @@ io.on('connection', (socket) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`CorePulse Chat server running on port ${PORT}`);
 });
-/* ---------------- [PART 5 | v2 - END]: SOCKET.IO EVENTS & LISTEN ---------------- */
+/* ---------------- [PART 5 | v3 - END]: SOCKET.IO EVENTS & LISTEN ---------------- */
 
 /* =====================================================================
- * END OF FILE: server.js | EDIT VERSION: v2
+ * END OF FILE: server.js | EDIT VERSION: v3
  * ===================================================================== */
