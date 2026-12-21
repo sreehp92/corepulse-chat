@@ -1,8 +1,8 @@
 /* =====================================================================
- * FILE: public/style.css | EDIT VERSION: v6 (Full Frame & Mobile Alignment)
+ * FILE: public/style.css | EDIT VERSION: v7 (Calls Header, Clean Voice Wave, Scroll Safe)
  * ===================================================================== */
 
-/* ---------------- [STYLE v6 - START]: BASE, RESET & THEME ---------------- */
+/* ---------------- [STYLE v7 - START]: BASE, RESET & THEME ---------------- */
 *,
 *::before,
 *::after {
@@ -128,6 +128,15 @@ svg {
   }
 }
 
+@keyframes voiceWaveBounce {
+  0%, 100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
 .screen {
   display: none;
   height: 100dvh;
@@ -141,9 +150,9 @@ svg {
   flex-direction: column;
   animation: fadeSlideUp 0.18s ease-out;
 }
-/* ---------------- [STYLE v6 - END]: BASE, RESET & THEME ---------------- */
+/* ---------------- [STYLE v7 - END]: BASE, RESET & THEME ---------------- */
 
-/* ---------------- [STYLE v6 - START]: LOGIN & TOPBAR / SELECTION ---------------- */
+/* ---------------- [STYLE v7 - START]: LOGIN & TOPBAR / SELECTION ---------------- */
 #login-screen.active {
   align-items: center;
   justify-content: center;
@@ -374,8 +383,10 @@ svg {
   width: 37px;
   height: 37px;
   border-radius: 11px;
-  border: 1px solid #2a2a2a;
-  background-color: #111111;
+  border: 1px solid #2f2f2f;
+  background-color: #141414;
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 .call-header-icon-btn svg {
@@ -433,9 +444,9 @@ svg {
 .dropdown-item:hover {
   background-color: #1f1f1f;
 }
-/* ---------------- [STYLE v6 - END]: LOGIN & TOPBAR / SELECTION ---------------- */
+/* ---------------- [STYLE v7 - END]: LOGIN & TOPBAR / SELECTION ---------------- */
 
-/* ---------------- [STYLE v6 - START]: LISTS, TABS & NAV ---------------- */
+/* ---------------- [STYLE v7 - START]: LISTS, TABS & NAV ---------------- */
 .search-panel {
   padding: 10px 14px;
   border-bottom: 1px solid #262626;
@@ -780,9 +791,9 @@ svg {
   align-items: center;
   justify-content: center;
 }
-/* ---------------- [STYLE v6 - END]: LISTS, TABS & NAV ---------------- */
+/* ---------------- [STYLE v7 - END]: LISTS, TABS & NAV ---------------- */
 
-/* ---------------- [STYLE v6 - START]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
+/* ---------------- [STYLE v7 - START]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 .conversation-drawer {
   position: fixed;
   inset: 0;
@@ -810,7 +821,7 @@ svg {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  z-index: 40;
+  z-index: 42;
 }
 
 .chat-peer-meta {
@@ -899,6 +910,7 @@ svg {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  overflow-anchor: none;
   padding: 16px 14px;
   display: flex;
   flex-direction: column;
@@ -1046,6 +1058,7 @@ svg {
   color: #ffffff;
 }
 
+/* Clean Voice Note Waveform Animation */
 .msg-audio-card {
   width: 252px;
   display: flex;
@@ -1100,12 +1113,13 @@ svg {
   width: 3px;
   border-radius: 999px;
   background-color: currentColor;
-  opacity: 0.45;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
 }
 
 .voice-bar.active-bar {
   opacity: 1;
+  animation: voiceWaveBounce 0.65s ease-in-out infinite;
 }
 
 .voice-meta-line {
@@ -1577,9 +1591,9 @@ svg {
   width: 18px;
   height: 18px;
 }
-/* ---------------- [STYLE v6 - END]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
+/* ---------------- [STYLE v7 - END]: CHAT DRAWER, REPLY, EMOJI & MEDIA ---------------- */
 
-/* ---------------- [STYLE v6 - START]: DRAWERS, VIDEO CALL & MODALS ---------------- */
+/* ---------------- [STYLE v7 - START]: DRAWERS, VIDEO CALL & MODALS ---------------- */
 .peer-info-drawer {
   position: fixed;
   inset: 0;
@@ -1991,8 +2005,8 @@ svg {
   font-size: 13px;
   cursor: pointer;
 }
-/* ---------------- [STYLE v6 - END]: DRAWERS, VIDEO CALL & MODALS ---------------- */
+/* ---------------- [STYLE v7 - END]: DRAWERS, VIDEO CALL & MODALS ---------------- */
 
 /* =====================================================================
- * END OF FILE: public/style.css | EDIT VERSION: v6
+ * END OF FILE: public/style.css | EDIT VERSION: v7
  * ===================================================================== */
