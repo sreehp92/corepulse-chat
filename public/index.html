@@ -2,27 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#000000" />
   <title>CorePulse Chat</title>
   <link rel="manifest" href="/manifest.json" />
-  <!-- [UI-ALIGN v5 - START]: GOOGLE FONTS & STYLESHEET -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=r5" />
-  <!-- [UI-ALIGN v5 - END]: GOOGLE FONTS & STYLESHEET -->
+  <link rel="stylesheet" href="style.css?v=r6" />
 </head>
 <body>
-  <!-- [UI-ALIGN v5 - START]: LOGIN SCREEN -->
+  <!-- Login Screen -->
   <main id="login-screen" class="screen active">
     <div class="auth-card">
       <div class="auth-badge">CorePulse</div>
       <h1 class="brand-title">CorePulse Chat</h1>
-      <p class="brand-sub">Sign in with your username and screen name to continue.</p>
+      <p class="brand-sub">Sign in to continue</p>
 
       <form id="login-form" autocomplete="off" novalidate>
         <div class="field">
@@ -30,11 +28,10 @@
           <input
             id="username-input"
             type="text"
-            inputmode="text"
             autocapitalize="none"
             autocorrect="off"
             spellcheck="false"
-            placeholder="e.g. arun_dev"
+            placeholder="Username"
             required
           />
         </div>
@@ -44,8 +41,7 @@
           <input
             id="display-name-input"
             type="text"
-            autocomplete="name"
-            placeholder="Your display name"
+            placeholder="Screen Name"
             required
           />
         </div>
@@ -54,9 +50,7 @@
       </form>
     </div>
   </main>
-  <!-- [UI-ALIGN v5 - END]: LOGIN SCREEN -->
 
-  
   <!-- Main Workspace -->
   <section id="chat-screen" class="screen">
     <!-- Compact Single-Line Top Header -->
@@ -131,7 +125,7 @@
       </div>
     </header>
 
-    <!-- Long-Press / Mark Message Selection Bar (Star, Edit, Reply, Copy, Forward, Info, Delete) -->
+    <!-- Long-Press / Mark Message Selection Bar (Icons Only) -->
     <header id="message-selection-bar" class="topbar selection-bar hidden">
       <div class="topbar-left">
         <button id="clear-selection-btn" type="button" class="icon-btn" title="Back" aria-label="Back">
@@ -306,7 +300,9 @@
         </button>
       </header>
 
-      <!-- Swipe-Right Reply Bar -->
+      <div id="messages-list" class="messages-list"></div>
+
+      <!-- Swipe-Right Reply Bar (Directly Above Composer) -->
       <div id="reply-preview-bar" class="reply-preview-bar hidden">
         <div class="reply-preview-content">
           <strong id="reply-to-label">Reply</strong>
@@ -320,8 +316,6 @@
         </button>
       </div>
 
-      <div id="messages-list" class="messages-list"></div>
-
       <!-- Double-Tap Reaction Popover -->
       <div id="reaction-popover" class="reaction-popover hidden">
         <div id="reaction-five-row" class="reaction-five-row"></div>
@@ -331,12 +325,14 @@
         </div>
       </div>
 
-      <!-- Emoji Picker Panel -->
+      <!-- Emoji Picker Panel (6 Categories) -->
       <div id="emoji-picker-panel" class="emoji-picker-panel hidden">
         <div class="emoji-category-tabs" id="emoji-category-tabs">
           <button type="button" class="emoji-cat-btn active" data-cat="smileys">Smileys</button>
           <button type="button" class="emoji-cat-btn" data-cat="gestures">Hands</button>
-          <button type="button" class="emoji-cat-btn" data-cat="hearts">Circles</button>
+          <button type="button" class="emoji-cat-btn" data-cat="hearts">Hearts</button>
+          <button type="button" class="emoji-cat-btn" data-cat="nature">Nature</button>
+          <button type="button" class="emoji-cat-btn" data-cat="objects">Objects</button>
           <button type="button" class="emoji-cat-btn" data-cat="symbols">Symbols</button>
         </div>
         <div class="emoji-picker-top">
@@ -419,7 +415,7 @@
         <button id="send-locked-audio-btn" type="button" class="small-solid-btn">Send</button>
       </div>
 
-      <!-- Composer: Standard Keyboard Only -->
+      <!-- Composer: Clean Keyboard Input -->
       <footer class="composer">
         <button id="emoji-btn" type="button" class="icon-btn" title="Emoji" aria-label="Emoji">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -442,6 +438,9 @@
           inputmode="text"
           placeholder="Message"
           autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="send"
         />
 
         <button id="send-text-btn" type="button" class="send-btn hidden" title="Send" aria-label="Send">
@@ -700,6 +699,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="app.js?v=r2"></script>
+  <script src="app.js?v=r6"></script>
 </body>
 </html>
